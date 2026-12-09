@@ -7,11 +7,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="東京手帳 2027" />
   <meta name="theme-color" content="#F7F5F0" />
-  
-  <!-- Apple Touch Icon (MUJI Style 4: Mt. Fuji & Shinkansen) -->
-  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/ngaianthony/tokyo-trip/main/icon.png" />
-  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/ngaianthony/tokyo-trip/main/icon.png" />
-  
   <title>東京・輕井澤・草津 旅の手帖 2027</title>
   <style>
     :root {
@@ -23,3 +18,828 @@
       --text-muted: #6E6A63;
       --text-light: #9A958C;
       --muji-red: #7F0019;
+      --muji-red-light: #F5E8EA;
+      --border-color: #DCD6C8;
+      --accent-green: #4A6B53;
+      --shadow: 0 2px 8px rgba(43, 43, 43, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans TC", "PingFang HK", sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 84px;
+      background-image: radial-gradient(#DCD6C8 0.6px, transparent 0.6px);
+      background-size: 16px 16px;
+    }
+
+    header {
+      background-color: var(--bg-paper);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 20px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+      background-color: rgba(247, 245, 240, 0.94);
+    }
+
+    .brand-tag {
+      display: inline-block;
+      background-color: var(--muji-red);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 2px 7px;
+      margin-bottom: 6px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pnr-badge {
+      background-color: var(--bg-kraft);
+      border: 1px solid var(--border-color);
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--text-main);
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pnr-badge:active {
+      background-color: var(--border-color);
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .day-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .day-pills::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex: 0 0 auto;
+      padding: 6px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 13px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill.active {
+      background: var(--text-main);
+      color: #FFFFFF;
+      border-color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 3px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--bg-subtle);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .day-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muji-red);
+      letter-spacing: 1px;
+    }
+
+    .day-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .tag-pass {
+      font-size: 11px;
+      background: var(--muji-red-light);
+      color: var(--muji-red);
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-weight: 500;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--bg-subtle);
+      align-items: flex-start;
+    }
+
+    .timeline-item:last-of-type {
+      border-bottom: none;
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--text-light);
+      border-radius: 2px;
+      margin-top: 3px;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .timeline-item.done .check-box {
+      background-color: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+
+    .timeline-item.done .check-box::after {
+      content: "✓";
+      color: #FFF;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .timeline-item.done .item-content {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    .time-slot {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 44px;
+      margin-top: 1px;
+    }
+
+    .item-content {
+      flex: 1;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .item-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .map-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      padding: 2px 8px;
+      text-decoration: none;
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+    }
+
+    .day-memo {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--bg-subtle);
+    }
+
+    .day-memo input {
+      width: 100%;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-color);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text-main);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    .day-memo input:focus {
+      border-color: var(--text-muted);
+    }
+
+    .flight-route {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-paper);
+      padding: 14px;
+      border: 1px solid var(--border-color);
+      margin: 10px 0;
+    }
+
+    .airport-code {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .flight-time {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muji-red);
+    }
+
+    .flight-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .flight-arrow {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .alert-box {
+      background: var(--muji-red-light);
+      border-left: 3px solid var(--muji-red);
+      padding: 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .add-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      font-size: 13px;
+      border-radius: 2px;
+      outline: none;
+    }
+
+    .btn-muji {
+      background: var(--text-main);
+      color: #FFF;
+      border: none;
+      padding: 0 16px;
+      font-size: 13px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--bg-subtle);
+      font-size: 14px;
+    }
+
+    .check-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .check-row.checked span {
+      text-decoration: line-through;
+      color: var(--text-light);
+    }
+
+    .del-btn {
+      color: var(--text-light);
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 6px;
+    }
+
+    .grid-notepad {
+      width: 100%;
+      min-height: 260px;
+      padding: 14px;
+      border: 1px solid var(--border-color);
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, #EFECE4 1px, transparent 1px),
+        linear-gradient(to bottom, #EFECE4 1px, transparent 1px);
+      background-size: 20px 20px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-main);
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-light);
+      font-size: 11px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--muji-red);
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-main);
+      color: #FFF;
+      padding: 6px 14px;
+      font-size: 12px;
+      border-radius: 2px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-tag">MUJI TRAVEL LOG</div>
+    <div class="header-top">
+      <div>
+        <h1>東京・輕井澤・草津 旅の手帖</h1>
+        <div class="subtitle">2027.03.11 (Thu) – 03.17 (Wed) ・ 7日間</div>
+      </div>
+      <div class="pnr-badge" onclick="copyPNR()" title="點擊複製訂單編號">
+        <span>PNR: <strong>Z4T2WL</strong></span>
+        <span>📋</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-itinerary" class="tab-section active">
+      <div class="day-pills" id="dayPills">
+        <button class="pill active" onclick="filterDay('all', this)">全部 7 日</button>
+        <button class="pill" onclick="filterDay('1', this)">Day 1</button>
+        <button class="pill" onclick="filterDay('2', this)">Day 2 輕井澤</button>
+        <button class="pill" onclick="filterDay('3', this)">Day 3 草津</button>
+        <button class="pill" onclick="filterDay('4', this)">Day 4</button>
+        <button class="pill" onclick="filterDay('5', this)">Day 5 下北澤</button>
+        <button class="pill" onclick="filterDay('6', this)">Day 6</button>
+        <button class="pill" onclick="filterDay('7', this)">Day 7</button>
+      </div>
+      <div id="itineraryContainer"></div>
+    </section>
+
+    <section id="tab-transport" class="tab-section">
+      <div class="alert-box">
+        <strong>⚠️ 同行人證件提醒：</strong><br/>
+        Trip.com 系統提示同行人 <strong>TSZ KIN CHAU</strong> 嘅護照有效期即將不足 6 個月，出發前請務必確認已續領新護照並更新機票資料。
+      </div>
+
+      <div class="card">
+        <div class="day-num">FLIGHT RESERVATION ・ HK EXPRESS</div>
+        <div class="day-title" style="margin-bottom:10px;">已確認航班（2人同行・隨心飛）</div>
+
+        <div class="flight-route">
+          <div>
+            <div class="flight-meta">2027/03/11 (週四)</div>
+            <div class="airport-code">HKG</div>
+            <div class="flight-time">10:50</div>
+            <div class="flight-meta">香港機場 T2</div>
+          </div>
+          <div class="flight-arrow">
+            <div>UO 870</div>
+            <div>─────✈─────</div>
+            <div>直飛 4h05m</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="flight-meta">2027/03/11 (週四)</div>
+            <div class="airport-code">NRT</div>
+            <div class="flight-time">15:55</div>
+            <div class="flight-meta">成田機場 T2</div>
+          </div>
+        </div>
+
+        <div class="flight-route">
+          <div>
+            <div class="flight-meta">2027/03/17 (週三)</div>
+            <div class="airport-code">NRT</div>
+            <div class="flight-time">16:55</div>
+            <div class="flight-meta">成田機場 T2</div>
+          </div>
+          <div class="flight-arrow">
+            <div>UO 871</div>
+            <div>─────✈─────</div>
+            <div>直飛 5h25m</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="flight-meta">2027/03/17 (週三)</div>
+            <div class="airport-code">HKG</div>
+            <div class="flight-time">21:20</div>
+            <div class="flight-meta">香港機場 T1</div>
+          </div>
+        </div>
+
+        <div class="item-desc" style="margin-top:8px;">
+          • <strong>行李限額：</strong>每人已包 20kg 寄艙行李 + 1 件隨身物品（上限 7kg）。<br/>
+          • <strong>預訂編號：</strong>Z4T2WL（WAI KONG NGAI / TSZ KIN CHAU）
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="day-num">RAIL & BUS GUIDE</div>
+        <div class="day-title" style="margin-bottom:10px;">跨區交通攻略（建議買 JR 東京廣域周遊券）</div>
+        <div class="timeline-item">
+          <div class="time-slot">Day 2</div>
+          <div class="item-content">
+            <div class="item-title">東京 / 上野 → 輕井澤</div>
+            <div class="item-desc">乘搭北陸新幹線（Hakutaka / Asama 號），車程約 60–70 分鐘。可用 JR Tokyo Wide Pass 劃位。</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="time-slot">Day 3</div>
+          <div class="item-content">
+            <div class="item-title">輕井澤 → 草津溫泉</div>
+            <div class="item-desc">於輕井澤站北口乘搭「草輕交通」或「西武高原巴士」直達草津溫泉巴士總站（車程約 75 分鐘，需另外購票／拍 Suica）。</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="time-slot">Day 4</div>
+          <div class="item-content">
+            <div class="item-title">草津溫泉 → 上野 / 東京</div>
+            <div class="item-desc">先搭 JR 巴士（約 25 分鐘）至「長野原草津口站」，轉乘 JR 特急「草津・四萬號」返回上野（全程可用 JR Pass）。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-checklist" class="tab-section">
+      <div class="card">
+        <div class="day-num">PACKING & PREP</div>
+        <div class="day-title" style="margin-bottom:12px;">行前準備清單（3月初春・高原偏冷）</div>
+        <div class="add-row">
+          <input type="text" id="newCheckInput" placeholder="新增準備項目（例如：溫泉毛巾、轉換插頭）..." onkeypress="if(event.key==='Enter') addCheckItem()" />
+          <button class="btn-muji" onclick="addCheckItem()">新增</button>
+        </div>
+        <div id="checklistContainer"></div>
+      </div>
+    </section>
+
+    <section id="tab-notes" class="tab-section">
+      <div class="card">
+        <div class="day-num">GRID NOTEBOOK</div>
+        <div class="day-title" style="margin-bottom:6px;">住宿資料・購物清單・隨手筆記</div>
+        <div class="item-desc" style="margin-bottom:12px;">輸入內容會自動儲存於手機瀏覽器，離線亦可隨時查閱。</div>
+        <textarea id="globalNotes" class="grid-notepad" placeholder="【住宿資料】&#10;• 東京酒店：&#10;• 輕井澤酒店：&#10;• 草津溫泉旅館：&#10;&#10;【必買清單】&#10;• 輕井澤 Outlet：&#10;• 下北澤古著 / 咖啡豆："></textarea>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('itinerary', this)">
+      <span class="nav-icon">🗓️</span>
+      <span>每日行程</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('transport', this)">
+      <span class="nav-icon">✈️</span>
+      <span>航班交通</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('checklist', this)">
+      <span class="nav-icon">☑️</span>
+      <span>行前清單</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('notes', this)">
+      <span class="nav-icon">📝</span>
+      <span>方格筆記</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast">已複製訂單編號 Z4T2WL</div>
+
+  <script>
+    const itineraryData = [
+      {
+        day: 1,
+        date: "3月11日 (週四)",
+        title: "抵達東京 → 市區入住",
+        pass: "",
+        items: [
+          { id: "d1-1", time: "15:55", title: "抵達成田國際機場 (T2)", desc: "入境手續、領取行李。建議於機場 JR 服務中心兌換「JR 東京廣域周遊券」，設定由明日 (3/12) 起連續 3 日有效。", map: "成田國際機場" },
+          { id: "d1-2", time: "17:30", title: "乘車前往東京市區酒店", desc: "搭 Skyliner 至上野，或成田特快 N'EX 至新宿／東京站。建議寄存大件行李於市區酒店，帶輕便背囊出發去輕井澤。", map: "上野站" },
+          { id: "d1-3", time: "20:00", title: "市區晚餐＆休息", desc: "酒店附近食拉麵或居酒屋，行便利店買早餐及飲品。", map: "" }
+        ]
+      },
+      {
+        day: 2,
+        date: "3月12日 (週五)",
+        title: "東京 → 輕井澤 Outlet 血拼",
+        pass: "JR Pass Day 1",
+        items: [
+          { id: "d2-1", time: "08:30", title: "乘搭北陸新幹線前往輕井澤", desc: "由東京站或上野站出發，車程約 1 小時。高原氣溫比東京低 5–8°C，記得帶防風外套。", map: "輕井澤站" },
+          { id: "d2-2", time: "10:00", title: "輕井澤王子購物廣場 (Outlet)", desc: "車站南口直達，匯聚約 240 間品牌，環境開揚好行。建議預留大半日慢慢尋寶。", map: "輕井澤王子購物廣場" },
+          { id: "d2-3", time: "16:30", title: "舊輕井澤銀座通散步", desc: "行逛特色果醬店、麵包店（澤村 / 淺野屋）及精品咖啡館。", map: "舊輕井澤銀座通" },
+          { id: "d2-4", time: "19:00", title: "入住輕井澤酒店", desc: "享受高原寧靜夜晚，整理明日前往草津溫泉嘅行裝。", map: "" }
+        ]
+      },
+      {
+        day: 3,
+        date: "3月13日 (週六)",
+        title: "輕井澤 → 草津溫泉一泊二食",
+        pass: "巴士直達",
+        items: [
+          { id: "d3-1", time: "10:00", title: "乘搭巴士前往草津溫泉", desc: "於輕井澤站北口乘搭草輕交通或西武高原巴士，車程約 1 小時 15 分鐘直達草津。", map: "草津溫泉巴士總站" },
+          { id: "d3-2", time: "12:00", title: "溫泉旅館寄存行李＆午餐", desc: "先放低行李，於湯畑周邊品嚐上州牛料理或手打蕎麥麵。", map: "" },
+          { id: "d3-3", time: "14:30", title: "草津溫泉 湯畑・熱乃湯・足湯", desc: "草津核心地標，欣賞木製導水槽白煙景象、浸免費足湯、買溫泉饅頭，可順道睇傳統「湯揉表演」。", map: "草津溫泉 湯畑" },
+          { id: "d3-4", time: "18:30", title: "旅館懷石料理＆夜間湯畑點燈", desc: "享用一泊二食晚餐，夜晚出外影湯畑點燈夜景，再浸正宗硫磺名湯。", map: "" }
+        ]
+      },
+      {
+        day: 4,
+        date: "3月14日 (週日)",
+        title: "草津溫泉 → 返回東京市區",
+        pass: "JR Pass Day 3",
+        items: [
+          { id: "d4-1", time: "09:00", title: "晨湯・西之河原公園散步", desc: "歎完旅館早餐後，行去西之河原公園睇沿途湧出嘅溫泉溪流。", map: "西之河原公園" },
+          { id: "d4-2", time: "12:00", title: "JR 巴士轉乘特急返回東京", desc: "草津總站搭 JR 巴士至「長野原草津口站」，再轉 JR 特急「草津・四萬號」直達上野（可用 JR Pass）。", map: "長野原草津口站" },
+          { id: "d4-3", time: "16:30", title: "東京市區酒店 Check-in", desc: "取回寄存行李並辦理入住，晚上可到銀座、澀谷或新宿行街食飯。", map: "" }
+        ]
+      },
+      {
+        day: 5,
+        date: "3月15日 (週一)",
+        title: "下北澤文青古著＋咖啡漫遊",
+        pass: "",
+        items: [
+          { id: "d5-1", time: "11:00", title: "前往下北澤", desc: "由新宿搭小田急線，或由澀谷搭京王井之頭線，車程僅 5–10 分鐘。", map: "下北澤站" },
+          { id: "d5-2", time: "12:30", title: "下北澤午餐：人氣湯咖哩", desc: "下北澤係東京湯咖哩激戰區（如 Rojiura Curry SAMURAI / Magic Spice），必試濃郁香料湯底。", map: "下北澤" },
+          { id: "d5-3", time: "14:00", title: "古著尋寶＆下北線路街 (Reload / Bonus Track)", desc: "穿梭南口與北口巷弄行日系古著店、選物店、黑膠唱片舖，再去文青商場 Reload 歎手沖咖啡。", map: "reload 下北澤" },
+          { id: "d5-4", time: "18:30", title: "澀谷 / 惠比壽晚餐", desc: "搭井之頭線幾分鐘即達澀谷，可順道行 PARCO 或預約 Shibuya Sky 睇夜景。", map: "澀谷" }
+        ]
+      },
+      {
+        day: 6,
+        date: "3月16日 (週二)",
+        title: "東京市區自由購物／補貨日",
+        pass: "",
+        items: [
+          { id: "d6-1", time: "09:00", title: "築地場外市場食海鮮早餐", desc: "食新鮮刺身丼、玉子燒及現烤海鮮小食。", map: "築地場外市場" },
+          { id: "d6-2", time: "13:00", title: "表參道 / 原宿 / 新宿最後補貨", desc: "購買手信、藥妝、咖啡豆及日系服飾。", map: "表參道" },
+          { id: "d6-3", time: "19:30", title: "東京告別晚餐（燒肉／壽司）", desc: "建議預早訂位，享受旅程最後一晚大餐。", map: "" }
+        ]
+      },
+      {
+        day: 7,
+        date: "3月17日 (週三)",
+        title: "最後衝刺 → 前往成田機場返港",
+        pass: "",
+        items: [
+          { id: "d7-1", time: "10:00", title: "酒店退房＆寄存行李", desc: "把握最後時間於車站附近飲咖啡、買手信。", map: "" },
+          { id: "d7-2", time: "13:30", title: "出發前往成田機場 (T2)", desc: "建議最遲 13:30 搭 Skyliner 或 N'EX 出發，預留充足時間寄艙及行免稅店。", map: "成田國際機場 第2航廈" },
+          { id: "d7-3", time: "16:55", title: "乘搭 UO 871 返港", desc: "16:55 起飛，預計 21:20 抵達香港國際機場 T1。", map: "" }
+        ]
+      }
+    ];
+
+    const defaultChecklist = [
+      { id: "c1", text: "確認兩人護照有效期超過 6 個月（特別留意 TSZ KIN CHAU 護照續期）", done: false },
+      { id: "c2", text: "預訂東京市區酒店（建議上野或新宿）", done: false },
+      { id: "c3", text: "預訂輕井澤住宿（3月12日 1晚）", done: false },
+      { id: "c4", text: "預訂草津溫泉一泊二食旅館（3月13日 1晚）", done: false },
+      { id: "c5", text: "購買 JR 東京廣域周遊券（JR TOKYO Wide Pass）", done: false },
+      { id: "c6", text: "填寫 Visit Japan Web 入境申報", done: false },
+      { id: "c7", text: "購買日本上網卡 / 開通漫遊數據", done: false },
+      { id: "c8", text: "準備防風保暖外套（3月輕井澤與草津早晚約 0–8°C）", done: false },
+      { id: "c9", text: "購買旅遊保險", done: false }
+    ];
+
+    let completedItems = JSON.parse(localStorage.getItem("tokyo27_done") || "{}");
+    let dayMemos = JSON.parse(localStorage.getItem("tokyo27_memos") || "{}");
+    let checklist = JSON.parse(localStorage.getItem("tokyo27_checklist") || "null") || defaultChecklist;
+    let currentFilter = "all";
+
+    function renderItinerary() {
+      const container = document.getElementById("itineraryContainer");
+      container.innerHTML = "";
+
+      itineraryData
+        .filter(d => currentFilter === "all" || String(d.day) === currentFilter)
+        .forEach(dayObj => {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const itemsHtml = dayObj.items.map(item => {
+            const isDone = !!completedItems[item.id];
+            const mapHtml = item.map
+              ? `<a class="map-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.map)}" target="_blank">📍 Google Maps 導航</a>`
+              : "";
+            return `
+              <div class="timeline-item ${isDone ? "done" : ""}" id="row-${item.id}">
+                <div class="check-box" onclick="toggleDone('${item.id}')"></div>
+                <div class="time-slot">${item.time}</div>
+                <div class="item-content">
+                  <div class="item-title">${item.title}</div>
+                  <div class="item-desc">${item.desc}</div>
+                  ${mapHtml}
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          const passHtml = dayObj.pass ? `<span class="tag-pass">${dayObj.pass}</span>` : "";
+          const savedMemo = dayMemos[dayObj.day] || "";
+
+          card.innerHTML = `
+            <div class="day-header">
+              <div>
+                <div class="day-num">DAY 0${dayObj.day} ・ ${dayObj.date}</div>
+                <div class="day-title">${dayObj.title}</div>
+              </div>
+              ${passHtml}
+            </div>
+            ${itemsHtml}
+            <div class="day-memo">
+              <input type="text" placeholder="✎ 寫低 Day ${dayObj.day} 隨手筆記（如班次時間、餐廳預約）..." value="${savedMemo.replace(/"/g, '&quot;')}" oninput="saveMemo(${dayObj.day}, this.value)" />
+            </div>
+          `;
+          container.appendChild(card);
+        });
+    }
+
+    function toggleDone(id) {
+      completedItems[id] = !completedItems[id];
+      localStorage.setItem("tokyo27_done", JSON.stringify(completedItems));
+      const row = document.getElementById(`row-${id}`);
+      if (row) row.classList.toggle("done", completedItems[id]);
+    }
+
+    function saveMemo(day, val) {
+      dayMemos[day] = val;
+      localStorage.setItem("tokyo27_memos", JSON.stringify(dayMemos));
+    }
+
+    function filterDay(day, btn) {
+      currentFilter = day;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderItinerary();
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById("checklistContainer");
+      container.innerHTML = checklist.map((item, idx) => `
+        <div class="check-row ${item.done ? "checked" : ""}">
+          <div class="check-row-left" onclick="toggleCheck(${idx})">
+            <input type="checkbox" ${item.done ? "checked" : ""} style="accent-color: #4A6B53; width:16px; height:16px;" />
+            <span>${item.text}</span>
+          </div>
+          <button class="del-btn" onclick="deleteCheck(${idx})">×</button>
+        </div>
+      `).join("");
+    }
+
+    function toggleCheck(idx) {
+      checklist[idx].done = !checklist[idx].done;
+      localStorage.setItem("tokyo27_checklist", JSON.stringify(checklist));
+      renderChecklist();
+    }
+
+    function addCheckItem() {
+      const input = document.getElementById("newCheckInput");
+      const val = input.value.trim();
+      if (!val) return;
+      checklist.unshift({ id: "c" + Date.now(), text: val, done: false });
+      localStorage.setItem("tokyo27_checklist", JSON.stringify(checklist));
+      input.value = "";
+      renderChecklist();
+    }
+
+    function deleteCheck(idx) {
+      checklist.splice(idx, 1);
+      localStorage.setItem("tokyo27_checklist", JSON.stringify(checklist));
+      renderChecklist();
+    }
+
+    const notesEl = document.getElementById("globalNotes");
+    notesEl.value = localStorage.getItem("tokyo27_notes") || "";
+    notesEl.addEventListener("input", () => {
+      localStorage.setItem("tokyo27_notes", notesEl.value);
+    });
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function copyPNR() {
+      navigator.clipboard?.writeText("Z4T2WL");
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    renderItinerary();
+    renderChecklist();
+  </script>
+</body>
+</html>
