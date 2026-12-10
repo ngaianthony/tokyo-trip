@@ -84,23 +84,11 @@
       cursor: pointer;
     }
 
-    .sync-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: #4ADE80;
-    }
-
+    .sync-dot { width: 6px; height: 6px; border-radius: 50%; background-color: #4ADE80; }
     .sync-badge.offline { background-color: rgba(251, 191, 36, 0.2); color: #FDE68A; }
     .sync-badge.offline .sync-dot { background-color: #FBBF24; }
 
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 10px;
-    }
-
+    .header-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
     h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.4px; color: #FFFFFF; }
     .subtitle { font-size: 12px; color: #C7D6CF; margin-top: 2px; }
 
@@ -147,7 +135,6 @@
       font-family: inherit;
       border-radius: var(--radius-pill);
       cursor: pointer;
-      transition: all 0.18s;
     }
 
     .pill.active {
@@ -215,7 +202,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s;
     }
 
     .timeline-item.done .check-box { background-color: var(--forest-deep); border-color: var(--forest-deep); }
@@ -367,13 +353,20 @@
     .cat-mini-label { font-size: 11px; color: #C7D6CF; }
     .cat-mini-val { font-size: 12px; font-weight: 700; color: #FFFFFF; margin-top: 2px; }
 
+    /* Native File Input Button (iOS PWA compatible) */
+    .upload-wrapper {
+      position: relative;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
     .receipt-upload-btn {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       width: 100%;
-      padding: 13px;
+      padding: 14px;
       background: var(--forest-light);
       border: 1.5px dashed var(--forest-mid);
       color: var(--forest-deep);
@@ -381,7 +374,33 @@
       font-weight: 700;
       border-radius: var(--radius-md);
       cursor: pointer;
-      margin-bottom: 12px;
+    }
+
+    .file-overlay-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .pending-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+    }
+
+    .pending-preview-bar img {
+      width: 46px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 8px;
     }
 
     .ocr-status {
@@ -394,7 +413,25 @@
       display: none;
     }
 
-    .form-label { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; display: block; }
+    .form-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .detected-curr-pill {
+      background: var(--forest-deep);
+      color: #FFFFFF;
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
 
     .form-input, .form-select {
@@ -643,12 +680,24 @@
 
       <div class="card">
         <div class="day-num">ADD EXPENSE ・ 記帳與收據掃描</div>
-        <div class="day-title" style="margin-bottom:12px;">新增支出項目（自動同步至旅伴手機）</div>
+        <div class="day-title" style="margin-bottom:12px;">新增支出項目（自動識別貨幣＋同步）</div>
 
-        <label class="receipt-upload-btn" for="receiptInput">
-          <span>📷 拍照 / 上傳收據自動識別金額</span>
-        </label>
-        <input type="file" id="receiptInput" accept="image/*" capture="environment" style="display:none;" onchange="handleReceiptUpload(event)" />
+        <!-- Overlay file input so iOS PWA opens Photo Library & Camera menu reliably -->
+        <div class="upload-wrapper">
+          <div class="receipt-upload-btn">
+            <span>📷 拍照 / 從相簿選擇收據（自動識別）</span>
+          </div>
+          <input type="file" id="receiptInput" class="file-overlay-input" accept="image/*" onchange="handleReceiptUpload(event)" />
+        </div>
+
+        <div id="pendingPreviewBar" class="pending-preview-bar">
+          <img id="pendingThumbImg" src="" alt="收據縮圖" />
+          <div style="flex:1; font-size:12px; color:var(--text-main);">
+            <strong>已載入收據相片</strong>
+            <div style="color:var(--text-muted); font-size:11px;">儲存後將同步顯示於明細表</div>
+          </div>
+          <button class="del-btn" onclick="clearPendingReceipt()" title="移除相片">×</button>
+        </div>
 
         <div id="ocrStatus" class="ocr-status"></div>
 
@@ -664,19 +713,15 @@
             </select>
           </div>
           <div>
-            <label class="form-label">付款貨幣</label>
-            <select id="expCurrency" class="form-select" onchange="updateLivePreview()">
-              <option value="JPY">🇯🇵 日圓 (JPY)</option>
-              <option value="HKD">🇭🇰 港幣 (HKD)</option>
-            </select>
+            <label class="form-label">
+              <span>金額（自動識幣）</span>
+              <span id="detectedCurrPill" class="detected-curr-pill" onclick="toggleDetectedCurrency()" title="點擊可切換 JPY / HKD">🇯🇵 JPY</span>
+            </label>
+            <input type="text" id="expAmount" class="form-input" inputmode="decimal" placeholder="例如 11000 或 HK$350" oninput="handleAmountTyping()" />
           </div>
         </div>
 
         <div class="form-grid">
-          <div>
-            <label class="form-label">收據總金額（含稅）</label>
-            <input type="number" id="expAmount" class="form-input" placeholder="例如: 11000" step="0.01" oninput="updateLivePreview()" />
-          </div>
           <div>
             <label class="form-label">退稅選項 (Tax-Free)</label>
             <select id="expTaxType" class="form-select" onchange="updateLivePreview()">
@@ -684,6 +729,10 @@
               <option value="instant10">免稅直減 10%（已扣稅）</option>
               <option value="refund845">櫃檯退稅 ~8.45%（扣手續費）</option>
             </select>
+          </div>
+          <div>
+            <label class="form-label">消費日期</label>
+            <input type="date" id="expDate" class="form-input" value="2027-03-12" />
           </div>
         </div>
 
@@ -705,19 +754,13 @@
           </div>
         </div>
 
-        <div class="form-grid">
-          <div>
-            <label class="form-label">消費日期</label>
-            <input type="date" id="expDate" class="form-input" value="2027-03-12" />
-          </div>
-          <div>
-            <label class="form-label">項目名稱</label>
-            <input type="text" id="expTitle" class="form-input" placeholder="例如：輕井澤 Outlet" />
-          </div>
+        <div style="margin-bottom:9px;">
+          <label class="form-label">項目名稱</label>
+          <input type="text" id="expTitle" class="form-input" placeholder="例如：輕井澤 Outlet、下北澤湯咖哩" />
         </div>
 
         <div class="live-preview-box">
-          <span id="previewBreakdown">輸入金額即時換算港幣...</span>
+          <span id="previewBreakdown">輸入金額或上傳收據自動換算...</span>
           <strong id="previewHkdTotal">HK$ 0.00</strong>
         </div>
 
@@ -976,11 +1019,39 @@
     let jpyPer100Rate = parseFloat(localStorage.getItem("tokyo27_jpy_rate") || "4.85");
     let lastCloudTimestamp = 0;
     let pendingReceiptDataUrl = "";
+    let detectedCurrency = "JPY";
     let currentFilter = "all";
 
     document.getElementById("jpyRateInput").value = jpyPer100Rate.toFixed(2);
     const notesEl = document.getElementById("globalNotes");
     notesEl.value = globalNotes;
+
+    function setDetectedCurrency(curr) {
+      detectedCurrency = curr;
+      const pill = document.getElementById("detectedCurrPill");
+      pill.textContent = curr === "HKD" ? "🇭🇰 HKD" : "🇯🇵 JPY";
+      updateLivePreview();
+    }
+
+    function toggleDetectedCurrency() {
+      setDetectedCurrency(detectedCurrency === "JPY" ? "HKD" : "JPY");
+    }
+
+    function parseSmartAmountInput(rawStr) {
+      const str = String(rawStr || "").trim();
+      const numMatch = str.replace(/,/g, "").match(/\d+(\.\d{1,2})?/);
+      return numMatch ? parseFloat(numMatch[0]) : 0;
+    }
+
+    function handleAmountTyping() {
+      const raw = document.getElementById("expAmount").value;
+      if (/hk|港/i.test(raw)) {
+        setDetectedCurrency("HKD");
+      } else if (/¥|￥|円|jpy|日/i.test(raw)) {
+        setDetectedCurrency("JPY");
+      }
+      updateLivePreview();
+    }
 
     function setSyncStatus(online, text) {
       const badge = document.getElementById("syncBadge");
@@ -1019,7 +1090,7 @@
           const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
           setSyncStatus(true, `雲端已同步 ${t}`);
         } else {
-          setSyncStatus(false, "權限錯誤（請檢查 Firebase Rules）");
+          setSyncStatus(false, "權限錯誤（請檢查 Rules）");
         }
       } catch (err) {
         setSyncStatus(false, "離線模式（連線後自動同步）");
@@ -1114,8 +1185,8 @@
     }
 
     function updateLivePreview() {
-      const gross = parseFloat(document.getElementById("expAmount").value) || 0;
-      const currency = document.getElementById("expCurrency").value;
+      const gross = parseSmartAmountInput(document.getElementById("expAmount").value);
+      const currency = detectedCurrency;
       const taxType = document.getElementById("expTaxType").value;
       const calc = calcTaxAndHkd(gross, currency, taxType, jpyPer100Rate);
 
@@ -1123,7 +1194,7 @@
       const totalEl = document.getElementById("previewHkdTotal");
 
       if (gross <= 0) {
-        breakdownEl.textContent = "輸入金額即時換算港幣...";
+        breakdownEl.textContent = "輸入金額或上傳收據自動換算...";
         totalEl.textContent = "HK$ 0.00";
         return;
       }
@@ -1132,9 +1203,16 @@
         const sym = currency === "JPY" ? "¥" : "HK$";
         breakdownEl.textContent = `退稅扣減 ${sym}${Math.round(calc.taxRefund).toLocaleString()} → 淨額 ${sym}${Math.round(calc.net).toLocaleString()}`;
       } else {
-        breakdownEl.textContent = currency === "JPY" ? `按當日匯率 ${jpyPer100Rate.toFixed(2)} 換算` : "港幣直接入帳";
+        breakdownEl.textContent = currency === "JPY" ? `識別為日圓・按匯率 ${jpyPer100Rate.toFixed(2)} 換算` : "識別為港幣・直接入帳";
       }
       totalEl.textContent = `實支 HK$ ${calc.hkdNet.toFixed(2)}`;
+    }
+
+    function clearPendingReceipt() {
+      pendingReceiptDataUrl = "";
+      document.getElementById("receiptInput").value = "";
+      document.getElementById("pendingPreviewBar").style.display = "none";
+      document.getElementById("ocrStatus").style.display = "none";
     }
 
     async function handleReceiptUpload(event) {
@@ -1143,37 +1221,45 @@
 
       const statusEl = document.getElementById("ocrStatus");
       statusEl.style.display = "block";
-      statusEl.textContent = "⏳ 正在讀取收據相片並自動識別金額，請稍候...";
+      statusEl.textContent = "⏳ 正在載入相片並自動識別貨幣與金額...";
 
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = async function() {
           const canvas = document.createElement("canvas");
-          const maxW = 500;
+          const maxW = 550;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingReceiptDataUrl = canvas.toDataURL("image/jpeg", 0.55);
+          pendingReceiptDataUrl = canvas.toDataURL("image/jpeg", 0.6);
+
+          // Show thumbnail immediately
+          document.getElementById("pendingThumbImg").src = pendingReceiptDataUrl;
+          document.getElementById("pendingPreviewBar").style.display = "flex";
 
           try {
             if (window.Tesseract) {
               const result = await Tesseract.recognize(pendingReceiptDataUrl, "jpn+eng");
-              const extracted = extractTotalFromReceipt(result.data.text || "");
+              const rawText = result.data.text || "";
+              const autoCurr = detectCurrencyFromReceipt(rawText);
+              setDetectedCurrency(autoCurr);
+
+              const extracted = extractTotalFromReceipt(rawText);
               if (extracted) {
                 document.getElementById("expAmount").value = extracted;
                 updateLivePreview();
-                statusEl.textContent = `✅ 已識別收據金額：${extracted}（請核對退稅選項與付款人後按儲存）`;
+                statusEl.textContent = `✅ 自動識別：${autoCurr === "HKD" ? "港幣 HK$" : "日圓 ¥"}${extracted}（請核對後按儲存）`;
               } else {
-                statusEl.textContent = "📷 已附上收據相片，未能自動辨識總額，請手動輸入金額。";
+                statusEl.textContent = `📷 已識別貨幣為 ${autoCurr}，未能自動讀出銀碼，請手動輸入金額。`;
               }
             } else {
-              statusEl.textContent = "📷 已附上收據相片，請輸入金額後按儲存。";
+              statusEl.textContent = "📷 已載入收據相片，請輸入金額後按儲存。";
             }
           } catch (err) {
-            statusEl.textContent = "📷 已附上收據相片，請手動輸入金額後按儲存。";
+            statusEl.textContent = "📷 已載入收據相片，請手動輸入金額後按儲存。";
           }
         };
         img.src = e.target.result;
@@ -1181,10 +1267,20 @@
       reader.readAsDataURL(file);
     }
 
+    function detectCurrencyFromReceipt(text) {
+      if (/(HK\$|HKD|港幣|HONG KONG|八達通|OCTOPUS)/i.test(text)) {
+        return "HKD";
+      }
+      if (/(円|税込|税抜|お買上|小計|合計|領収書|JPY|¥|￥)/i.test(text)) {
+        return "JPY";
+      }
+      return "JPY";
+    }
+
     function extractTotalFromReceipt(text) {
       const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
       let candidate = 0;
-      const totalKeywords = /(合計|小計|お買上|請求|TOTAL|AMOUNT|税込|円|¥)/i;
+      const totalKeywords = /(合計|小計|お買上|請求|TOTAL|AMOUNT|税込|円|¥|￥|HK\$)/i;
 
       for (const line of lines) {
         if (totalKeywords.test(line)) {
@@ -1211,8 +1307,8 @@
 
     function addExpense() {
       const category = document.getElementById("expCategory").value;
-      const currency = document.getElementById("expCurrency").value;
-      const grossAmount = parseFloat(document.getElementById("expAmount").value);
+      const currency = detectedCurrency;
+      const grossAmount = parseSmartAmountInput(document.getElementById("expAmount").value);
       const taxType = document.getElementById("expTaxType").value;
       const payer = document.getElementById("expPayer").value;
       const split = document.getElementById("expSplit").value;
@@ -1247,9 +1343,8 @@
       document.getElementById("expAmount").value = "";
       document.getElementById("expTitle").value = "";
       document.getElementById("expTaxType").value = "none";
-      document.getElementById("receiptInput").value = "";
-      document.getElementById("ocrStatus").style.display = "none";
-      pendingReceiptDataUrl = "";
+      setDetectedCurrency("JPY");
+      clearPendingReceipt();
       updateLivePreview();
 
       renderExpenses();
