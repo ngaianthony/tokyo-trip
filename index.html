@@ -353,7 +353,6 @@
     .cat-mini-label { font-size: 11px; color: #C7D6CF; }
     .cat-mini-val { font-size: 12px; font-weight: 700; color: #FFFFFF; margin-top: 2px; }
 
-    /* Native File Input Button (iOS PWA compatible) */
     .upload-wrapper {
       position: relative;
       width: 100%;
@@ -682,7 +681,6 @@
         <div class="day-num">ADD EXPENSE ・ 記帳與收據掃描</div>
         <div class="day-title" style="margin-bottom:12px;">新增支出項目（自動識別貨幣＋同步）</div>
 
-        <!-- Overlay file input so iOS PWA opens Photo Library & Camera menu reliably -->
         <div class="upload-wrapper">
           <div class="receipt-upload-btn">
             <span>📷 拍照 / 從相簿選擇收據（自動識別）</span>
@@ -1221,33 +1219,39 @@
 
       const statusEl = document.getElementById("ocrStatus");
       statusEl.style.display = "block";
-      statusEl.textContent = "⏳ 正在載入相片並自動識別貨幣與金額...";
+      statusEl.textContent = "⏳ 正在高清掃描收據文字與金額，請稍候...";
 
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = async function() {
-          const canvas = document.createElement("canvas");
-          const maxW = 550;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingReceiptDataUrl = canvas.toDataURL("image/jpeg", 0.6);
+          // 1. 高清畫布供 OCR 辨識（保留香港收據小數點細節）
+          const ocrCanvas = document.createElement("canvas");
+          const ocrMaxW = 1200;
+          const ocrScale = Math.min(1, ocrMaxW / img.width);
+          ocrCanvas.width = img.width * ocrScale;
+          ocrCanvas.height = img.height * ocrScale;
+          ocrCanvas.getContext("2d").drawImage(img, 0, 0, ocrCanvas.width, ocrCanvas.height);
 
-          // Show thumbnail immediately
+          // 2. 輕量縮圖供雲端同步儲存
+          const thumbCanvas = document.createElement("canvas");
+          const thumbScale = Math.min(1, 500 / img.width);
+          thumbCanvas.width = img.width * thumbScale;
+          thumbCanvas.height = img.height * thumbScale;
+          thumbCanvas.getContext("2d").drawImage(img, 0, 0, thumbCanvas.width, thumbCanvas.height);
+          pendingReceiptDataUrl = thumbCanvas.toDataURL("image/jpeg", 0.55);
+
           document.getElementById("pendingThumbImg").src = pendingReceiptDataUrl;
           document.getElementById("pendingPreviewBar").style.display = "flex";
 
           try {
             if (window.Tesseract) {
-              const result = await Tesseract.recognize(pendingReceiptDataUrl, "jpn+eng");
+              const result = await Tesseract.recognize(ocrCanvas, "chi_tra+jpn+eng");
               const rawText = result.data.text || "";
               const autoCurr = detectCurrencyFromReceipt(rawText);
               setDetectedCurrency(autoCurr);
 
-              const extracted = extractTotalFromReceipt(rawText);
+              const extracted = extractTotalFromReceipt(rawText, autoCurr);
               if (extracted) {
                 document.getElementById("expAmount").value = extracted;
                 updateLivePreview();
@@ -1268,7 +1272,7 @@
     }
 
     function detectCurrencyFromReceipt(text) {
-      if (/(HK\$|HKD|港幣|HONG KONG|八達通|OCTOPUS)/i.test(text)) {
+      if (/(HK\$|HKD|港幣|HONG KONG|八達通|OCTOPUS|PAYME|ALIPAYHK|總計|實收|找續|堂食|外賣)/i.test(text)) {
         return "HKD";
       }
       if (/(円|税込|税抜|お買上|小計|合計|領収書|JPY|¥|￥)/i.test(text)) {
@@ -1277,32 +1281,45 @@
       return "JPY";
     }
 
-    function extractTotalFromReceipt(text) {
+    function extractTotalFromReceipt(text, currency) {
       const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-      let candidate = 0;
-      const totalKeywords = /(合計|小計|お買上|請求|TOTAL|AMOUNT|税込|円|¥|￥|HK\$)/i;
+      const totalKeywords = /(總計|合計|總額|實收|實付|應付|小計|お買上|請求|TOTAL|AMOUNT|NET|BALANCE|VISA|MASTER|OCTOPUS|八達通|HK\$|¥|￥)/i;
+      const ignoreKeywords = /(電話|TEL|FAX|單號|編號|NO\.|DATE|TIME|日期|時間|找續|CHANGE|卡號|CARD|積分|POINT)/i;
 
-      for (const line of lines) {
+      let keywordBest = 0;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (ignoreKeywords.test(line)) continue;
+
         if (totalKeywords.test(line)) {
-          const nums = line.replace(/,/g, "").match(/\d+(\.\d{1,2})?/g);
-          if (nums) {
-            for (const n of nums) {
-              const val = parseFloat(n);
-              if (val > candidate && val < 1000000) candidate = val;
+          const combined = line + " " + (lines[i + 1] || "");
+          const matches = combined.replace(/,/g, "").match(/\d+\.\d{1,2}|\b\d{1,6}\b/g);
+          if (matches) {
+            for (const m of matches) {
+              const val = parseFloat(m);
+              const maxLimit = currency === "HKD" ? 50000 : 800000;
+              if (val > 0 && val < maxLimit) {
+                if (val > keywordBest) keywordBest = val;
+              }
             }
           }
         }
       }
-      if (candidate > 0) return candidate;
+      if (keywordBest > 0) return keywordBest;
 
-      const allNums = text.replace(/,/g, "").match(/\b\d{2,6}\b/g);
-      if (allNums) {
-        for (const n of allNums) {
-          const val = parseFloat(n);
-          if (val > candidate && val < 500000) candidate = val;
+      let fallbackBest = 0;
+      for (const line of lines) {
+        if (ignoreKeywords.test(line)) continue;
+        const decimals = line.replace(/,/g, "").match(/\d+\.\d{1,2}/g);
+        if (decimals) {
+          for (const d of decimals) {
+            const val = parseFloat(d);
+            if (val > fallbackBest && val < 50000) fallbackBest = val;
+          }
         }
       }
-      return candidate > 0 ? candidate : null;
+      return fallbackBest > 0 ? fallbackBest : null;
     }
 
     function addExpense() {
