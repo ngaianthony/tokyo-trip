@@ -4,26 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="東京手帳 2027" />
-  <meta name="theme-color" content="#F7F5F0" />
-  <title>東京・輕井澤・草津 旅の手帖 2027</title>
+  <meta name="theme-color" content="#1E3F32" />
+  <title>東京・輕井澤・草津 北歐旅誌 2027</title>
   <!-- Tesseract.js for Receipt OCR -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg-paper: #F7F5F0;
+      --bg-canvas: #F3F5F4;
       --bg-card: #FFFFFF;
-      --bg-kraft: #EAE4D7;
-      --bg-subtle: #EFECE4;
-      --text-main: #2B2B2B;
-      --text-muted: #6E6A63;
-      --text-light: #9A958C;
-      --muji-red: #7F0019;
-      --muji-red-light: #F5E8EA;
-      --border-color: #DCD6C8;
-      --accent-green: #4A6B53;
-      --shadow: 0 2px 8px rgba(43, 43, 43, 0.04);
+      --bg-sage: #E6ECE9;
+      --bg-subtle: #EDF1EF;
+      --forest-deep: #1E3F32;
+      --forest-mid: #2D5A48;
+      --forest-light: #E3EDE8;
+      --nordic-oak: #C89F65;
+      --nordic-oak-bg: #FBF6EE;
+      --text-main: #1F2924;
+      --text-muted: #5C6B64;
+      --text-light: #8E9C95;
+      --border-color: #DCE3DF;
+      --shadow: 0 4px 16px rgba(30, 63, 50, 0.06);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
     }
 
     * {
@@ -34,33 +39,35 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans TC", "PingFang HK", sans-serif;
-      background-color: var(--bg-paper);
+      font-family: "Microsoft JhengHei", "微軟正黑體", "PingFang HK", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-canvas);
       color: var(--text-main);
-      line-height: 1.6;
-      padding-bottom: 84px;
-      background-image: radial-gradient(#DCD6C8 0.6px, transparent 0.6px);
-      background-size: 16px 16px;
+      line-height: 1.65;
+      padding-bottom: 92px;
     }
 
+    /* Nordic Deep Forest Header */
     header {
-      background-color: rgba(247, 245, 240, 0.94);
-      border-bottom: 1px solid var(--border-color);
-      padding: 16px 20px 14px;
+      background: linear-gradient(135deg, #1E3F32 0%, #295242 100%);
+      color: #FFFFFF;
+      padding: calc(18px + env(safe-area-inset-top)) 20px 20px;
       position: sticky;
       top: 0;
       z-index: 50;
-      backdrop-filter: blur(8px);
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 6px 20px rgba(30, 63, 50, 0.16);
     }
 
     .brand-tag {
       display: inline-block;
-      background-color: var(--muji-red);
-      color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #E3EDE8;
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 1.5px;
-      padding: 2px 7px;
+      letter-spacing: 1.4px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
       margin-bottom: 6px;
     }
 
@@ -68,32 +75,34 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
+      gap: 10px;
     }
 
     h1 {
       font-size: 19px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      color: var(--text-main);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #FFFFFF;
     }
 
     .subtitle {
       font-size: 12px;
-      color: var(--text-muted);
+      color: #C7D6CF;
       margin-top: 2px;
     }
 
     .pnr-badge {
-      background-color: var(--bg-kraft);
-      border: 1px solid var(--border-color);
-      padding: 4px 10px;
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 6px 12px;
       font-size: 11px;
-      color: var(--text-main);
-      border-radius: 2px;
+      color: #FFFFFF;
+      border-radius: var(--radius-pill);
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 4px;
+      flex-shrink: 0;
     }
 
     main {
@@ -104,7 +113,7 @@
 
     .tab-section {
       display: none;
-      animation: fadeIn 0.2s ease;
+      animation: fadeIn 0.22s ease;
     }
 
     .tab-section.active {
@@ -112,7 +121,7 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -122,36 +131,38 @@
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       scrollbar-width: none;
     }
     .day-pills::-webkit-scrollbar { display: none; }
 
     .pill {
       flex: 0 0 auto;
-      padding: 6px 14px;
+      padding: 7px 15px;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       color: var(--text-muted);
       font-size: 13px;
-      border-radius: 2px;
+      font-family: inherit;
+      border-radius: var(--radius-pill);
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.18s;
     }
 
     .pill.active {
-      background: var(--text-main);
+      background: var(--forest-deep);
       color: #FFFFFF;
-      border-color: var(--text-main);
-      font-weight: 500;
+      border-color: var(--forest-deep);
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(30, 63, 50, 0.2);
     }
 
     /* Cards */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 3px;
-      padding: 16px;
+      border-radius: var(--radius-lg);
+      padding: 18px;
       margin-bottom: 16px;
       box-shadow: var(--shadow);
     }
@@ -161,62 +172,62 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--bg-subtle);
-      padding-bottom: 10px;
+      padding-bottom: 12px;
       margin-bottom: 12px;
     }
 
     .day-num {
       font-size: 11px;
       font-weight: 700;
-      color: var(--muji-red);
-      letter-spacing: 1px;
+      color: var(--forest-mid);
+      letter-spacing: 0.8px;
       text-transform: uppercase;
     }
 
     .day-title {
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 700;
       margin-top: 2px;
+      color: var(--text-main);
     }
 
     .tag-pass {
       font-size: 11px;
-      background: var(--muji-red-light);
-      color: var(--muji-red);
-      padding: 2px 8px;
-      border-radius: 2px;
-      font-weight: 500;
+      background: var(--forest-light);
+      color: var(--forest-deep);
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
     }
 
     /* Timeline Items */
     .timeline-item {
       display: flex;
       gap: 12px;
-      padding: 10px 0;
+      padding: 11px 0;
       border-bottom: 1px dashed var(--bg-subtle);
       align-items: flex-start;
     }
 
-    .timeline-item:last-of-type {
-      border-bottom: none;
-    }
+    .timeline-item:last-of-type { border-bottom: none; }
 
     .check-box {
-      width: 18px;
-      height: 18px;
-      border: 1.5px solid var(--text-light);
-      border-radius: 2px;
-      margin-top: 3px;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--text-light);
+      border-radius: 7px;
+      margin-top: 2px;
       flex-shrink: 0;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: all 0.15s;
     }
 
     .timeline-item.done .check-box {
-      background-color: var(--accent-green);
-      border-color: var(--accent-green);
+      background-color: var(--forest-deep);
+      border-color: var(--forest-deep);
     }
 
     .timeline-item.done .check-box::after {
@@ -227,32 +238,32 @@
     }
 
     .timeline-item.done .item-content {
-      opacity: 0.5;
+      opacity: 0.48;
       text-decoration: line-through;
     }
 
     .time-slot {
       font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
+      font-weight: 700;
+      color: var(--forest-mid);
       min-width: 44px;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .item-content { flex: 1; }
-    .item-title { font-size: 14px; font-weight: 600; }
+    .item-title { font-size: 14px; font-weight: 700; }
     .item-desc { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
 
     .map-link {
       display: inline-block;
-      margin-top: 6px;
+      margin-top: 7px;
       font-size: 11px;
-      color: var(--text-main);
-      background: var(--bg-subtle);
-      padding: 2px 8px;
+      font-weight: 600;
+      color: var(--forest-deep);
+      background: var(--bg-sage);
+      padding: 4px 12px;
       text-decoration: none;
-      border: 1px solid var(--border-color);
-      border-radius: 2px;
+      border-radius: var(--radius-pill);
     }
 
     .day-memo {
@@ -263,13 +274,19 @@
 
     .day-memo input {
       width: 100%;
-      background: var(--bg-paper);
-      border: 1px solid var(--border-color);
-      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      padding: 9px 14px;
       font-size: 12px;
+      font-family: inherit;
       color: var(--text-main);
-      border-radius: 2px;
+      border-radius: var(--radius-pill);
       outline: none;
+    }
+
+    .day-memo input:focus {
+      background: #FFFFFF;
+      border-color: var(--forest-mid);
     }
 
     /* Flight Card */
@@ -277,80 +294,147 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--bg-paper);
-      padding: 14px;
-      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
       margin: 10px 0;
     }
 
-    .airport-code { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
-    .flight-time { font-size: 14px; font-weight: 600; color: var(--muji-red); }
+    .airport-code { font-size: 22px; font-weight: 700; letter-spacing: 1px; color: var(--forest-deep); }
+    .flight-time { font-size: 14px; font-weight: 700; color: var(--forest-mid); }
     .flight-meta { font-size: 11px; color: var(--text-muted); }
     .flight-arrow { text-align: center; font-size: 12px; color: var(--text-muted); }
 
     .alert-box {
-      background: var(--muji-red-light);
-      border-left: 3px solid var(--muji-red);
-      padding: 12px;
+      background: var(--nordic-oak-bg);
+      border: 1px solid #EAD7B7;
+      color: #6E4E1E;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
       font-size: 13px;
       margin-bottom: 16px;
     }
 
     /* Expense Tracker Styles */
     .budget-summary {
-      background: var(--bg-kraft);
-      border: 1px solid var(--border-color);
-      padding: 16px;
-      border-radius: 3px;
+      background: linear-gradient(145deg, #1E3F32 0%, #2C5847 100%);
+      color: #FFFFFF;
+      padding: 18px;
+      border-radius: var(--radius-lg);
       margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(30, 63, 50, 0.15);
     }
 
+    .budget-summary .day-num { color: #A9C4B8; }
+
     .total-amount {
-      font-size: 28px;
+      font-size: 29px;
       font-weight: 700;
-      color: var(--text-main);
-      margin: 4px 0;
+      color: #FFFFFF;
+      margin: 2px 0;
       font-variant-numeric: tabular-nums;
+    }
+
+    .tax-saved-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      color: #E3EDE8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: var(--radius-pill);
+      margin-top: 4px;
     }
 
     .rate-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border-color);
+      color: #D2E0D9;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     .rate-bar input {
-      width: 68px;
-      padding: 3px 6px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
+      width: 64px;
+      padding: 4px 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--forest-deep);
+      font-weight: 700;
       font-size: 12px;
+      font-family: inherit;
       text-align: center;
-      border-radius: 2px;
+      border-radius: var(--radius-pill);
+    }
+
+    .btn-sync-rate {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-family: inherit;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      color: #FFFFFF;
+    }
+
+    /* Split Settlement Card */
+    .split-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .person-card {
+      background: var(--bg-subtle);
+      padding: 12px;
+      border-radius: var(--radius-md);
+    }
+
+    .person-name { font-size: 13px; font-weight: 700; color: var(--forest-deep); }
+    .person-stat { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .person-stat strong { color: var(--text-main); font-size: 13px; }
+
+    .settlement-banner {
+      background: var(--forest-light);
+      color: var(--forest-deep);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: var(--radius-pill);
+      text-align: center;
     }
 
     .cat-breakdown {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 6px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .cat-mini {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      padding: 6px 4px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 7px 4px;
       text-align: center;
-      border-radius: 2px;
+      border-radius: var(--radius-md);
     }
 
-    .cat-mini-label { font-size: 11px; color: var(--text-muted); }
-    .cat-mini-val { font-size: 12px; font-weight: 600; margin-top: 2px; }
+    .cat-mini-label { font-size: 11px; color: #C7D6CF; }
+    .cat-mini-val { font-size: 12px; font-weight: 700; color: #FFFFFF; margin-top: 2px; }
 
     .receipt-upload-btn {
       display: flex;
@@ -358,68 +442,95 @@
       justify-content: center;
       gap: 8px;
       width: 100%;
-      padding: 12px;
-      background: var(--bg-paper);
-      border: 1.5px dashed var(--muji-red);
-      color: var(--muji-red);
+      padding: 13px;
+      background: var(--forest-light);
+      border: 1.5px dashed var(--forest-mid);
+      color: var(--forest-deep);
       font-size: 14px;
-      font-weight: 600;
-      border-radius: 3px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
       cursor: pointer;
       margin-bottom: 12px;
     }
 
-    .receipt-upload-btn:active {
-      background: var(--muji-red-light);
-    }
-
     .ocr-status {
       font-size: 12px;
-      color: var(--accent-green);
-      background: #EDF3EE;
-      padding: 8px 10px;
-      border-radius: 2px;
+      color: var(--forest-deep);
+      background: var(--bg-sage);
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
       margin-bottom: 12px;
       display: none;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
     }
 
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 9px;
+      margin-bottom: 9px;
     }
 
     .form-input, .form-select {
       width: 100%;
-      padding: 9px 10px;
+      padding: 10px 12px;
       border: 1px solid var(--border-color);
-      background: var(--bg-card);
+      background: var(--bg-canvas);
       font-size: 13px;
       color: var(--text-main);
-      border-radius: 2px;
+      border-radius: var(--radius-md);
       outline: none;
       font-family: inherit;
     }
 
+    .form-input:focus, .form-select:focus {
+      background: #FFFFFF;
+      border-color: var(--forest-mid);
+    }
+
+    .live-preview-box {
+      background: var(--bg-subtle);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
+      margin-bottom: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .live-preview-box strong {
+      color: var(--forest-deep);
+      font-size: 14px;
+    }
+
     .btn-muji-full {
       width: 100%;
-      background: var(--text-main);
+      background: var(--forest-deep);
       color: #FFF;
       border: none;
-      padding: 11px;
+      padding: 12px;
       font-size: 14px;
-      font-weight: 500;
-      border-radius: 2px;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: var(--radius-pill);
       cursor: pointer;
-      margin-top: 4px;
+      box-shadow: 0 4px 12px rgba(30, 63, 50, 0.18);
     }
 
     .expense-item {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
+      align-items: flex-start;
+      padding: 13px 0;
       border-bottom: 1px solid var(--bg-subtle);
       gap: 10px;
     }
@@ -428,22 +539,33 @@
 
     .exp-badge {
       display: inline-block;
-      font-size: 11px;
-      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
       background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: 2px;
-      margin-right: 6px;
+      color: var(--text-muted);
+      border-radius: var(--radius-pill);
+      margin-right: 4px;
+    }
+
+    .exp-badge-tax {
+      background: var(--nordic-oak-bg);
+      color: #8A5E22;
+    }
+
+    .exp-badge-payer {
+      background: var(--forest-light);
+      color: var(--forest-deep);
     }
 
     .exp-thumb {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       object-fit: cover;
-      border: 1px solid var(--border-color);
-      border-radius: 2px;
+      border-radius: 10px;
       cursor: pointer;
       flex-shrink: 0;
+      margin-top: 2px;
     }
 
     .exp-amount {
@@ -452,46 +574,53 @@
       flex-shrink: 0;
     }
 
-    .exp-hkd { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .exp-hkd { font-size: 14px; font-weight: 700; color: var(--forest-deep); }
     .exp-orig { font-size: 11px; color: var(--text-muted); }
 
     /* Checklist & Notes */
     .add-row { display: flex; gap: 8px; margin-bottom: 14px; }
     .add-row input {
-      flex: 1; padding: 9px 12px; border: 1px solid var(--border-color);
-      background: var(--bg-card); font-size: 13px; border-radius: 2px; outline: none;
+      flex: 1; padding: 10px 14px; border: 1px solid var(--border-color);
+      background: var(--bg-canvas); font-size: 13px; font-family: inherit;
+      border-radius: var(--radius-pill); outline: none;
     }
     .btn-muji {
-      background: var(--text-main); color: #FFF; border: none;
-      padding: 0 16px; font-size: 13px; border-radius: 2px; cursor: pointer;
+      background: var(--forest-deep); color: #FFF; border: none;
+      padding: 0 18px; font-size: 13px; font-weight: 700; font-family: inherit;
+      border-radius: var(--radius-pill); cursor: pointer;
     }
     .check-row {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 4px; border-bottom: 1px solid var(--bg-subtle); font-size: 14px;
+      padding: 11px 4px; border-bottom: 1px solid var(--bg-subtle); font-size: 14px;
     }
     .check-row-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
     .check-row.checked span { text-decoration: line-through; color: var(--text-light); }
-    .del-btn { color: var(--text-light); background: none; border: none; font-size: 16px; cursor: pointer; padding: 0 6px; }
+    .del-btn { color: var(--text-light); background: none; border: none; font-size: 17px; cursor: pointer; padding: 0 6px; }
 
     .grid-notepad {
-      width: 100%; min-height: 260px; padding: 14px; border: 1px solid var(--border-color);
-      background-color: #FFFFFF;
-      background-image: linear-gradient(to right, #EFECE4 1px, transparent 1px), linear-gradient(to bottom, #EFECE4 1px, transparent 1px);
-      background-size: 20px 20px; font-size: 14px; line-height: 20px; color: var(--text-main);
+      width: 100%; min-height: 260px; padding: 16px; border: 1px solid var(--border-color);
+      background-color: var(--bg-canvas);
+      font-size: 14px; line-height: 22px; color: var(--text-main);
+      border-radius: var(--radius-md);
       resize: vertical; outline: none; font-family: inherit;
     }
 
-    /* Bottom Navigation */
+    /* Floating Pill Bottom Navigation */
     nav {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--bg-card);
-      border-top: 1px solid var(--border-color);
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      max-width: 656px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-pill);
       display: flex;
       justify-content: space-around;
-      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      padding: 7px 6px;
+      box-shadow: 0 8px 24px rgba(30, 63, 50, 0.12);
       z-index: 100;
     }
 
@@ -504,41 +633,50 @@
       gap: 2px;
       color: var(--text-light);
       font-size: 10px;
+      font-family: inherit;
+      padding: 5px 4px;
+      border-radius: var(--radius-pill);
       cursor: pointer;
       flex: 1;
+      transition: all 0.15s;
     }
 
-    .nav-btn.active { color: var(--muji-red); font-weight: 600; }
-    .nav-icon { font-size: 17px; }
+    .nav-btn.active {
+      background: var(--forest-light);
+      color: var(--forest-deep);
+      font-weight: 700;
+    }
+    .nav-icon { font-size: 16px; }
 
-    /* Modal for Receipt Image */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.8);
+      background: rgba(15, 28, 22, 0.85);
       z-index: 300;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
     .modal.show { display: flex; }
-    .modal img { max-width: 100%; max-height: 85vh; border-radius: 4px; }
+    .modal img { max-width: 100%; max-height: 85vh; border-radius: var(--radius-lg); }
 
     .toast {
       position: fixed;
-      bottom: 76px;
+      bottom: 82px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--text-main);
+      background: var(--forest-deep);
       color: #FFF;
-      padding: 6px 14px;
+      padding: 8px 18px;
       font-size: 12px;
-      border-radius: 2px;
+      font-weight: 600;
+      border-radius: var(--radius-pill);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s;
       z-index: 200;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
     }
     .toast.show { opacity: 1; }
   </style>
@@ -546,10 +684,10 @@
 <body>
 
   <header>
-    <div class="brand-tag">MUJI TRAVEL LOG</div>
+    <div class="brand-tag">NORDIC TRAVEL LOG</div>
     <div class="header-top">
       <div>
-        <h1>東京・輕井澤・草津 旅の手帖</h1>
+        <h1>東京・輕井澤・草津 旅誌</h1>
         <div class="subtitle">2027.03.11 (Thu) – 03.17 (Wed) ・ 7日間</div>
       </div>
       <div class="pnr-badge" onclick="copyPNR()" title="點擊複製訂單編號">
@@ -575,23 +713,45 @@
       <div id="itineraryContainer"></div>
     </section>
 
-    <!-- TAB 2: EXPENSES (NEW) -->
+    <!-- TAB 2: EXPENSES -->
     <section id="tab-expenses" class="tab-section">
+      <!-- Total & Exchange Rate Summary -->
       <div class="budget-summary">
-        <div class="day-num">TOTAL EXPENSES ・ 旅程總支出（2人）</div>
+        <div class="day-num">NET TRIP EXPENSES ・ 旅程實際淨支出</div>
         <div class="total-amount" id="totalHkdDisplay">HK$ 3,466.00</div>
-        <div class="subtitle" id="perPersonDisplay">平均每人：HK$ 1,733.00</div>
+        <div id="taxSavedBadge" class="tax-saved-pill" style="display:none;">已扣減退稅：HK$ 0.00</div>
         <div class="rate-bar">
-          <span>換算匯率：100 JPY =</span>
-          <input type="number" id="jpyRateInput" step="0.01" value="5.20" onchange="updateRate()" />
+          <span>當日匯率：100 JPY =</span>
+          <input type="number" id="jpyRateInput" step="0.01" value="4.85" oninput="updateRate()" />
           <span>HKD</span>
+          <button class="btn-sync-rate" onclick="fetchLiveRate(true)">🔄 更新即時匯率</button>
+          <span id="rateStatusText" style="font-size:11px; color:#B7CFC4; width:100%;"></span>
         </div>
         <div class="cat-breakdown" id="catBreakdown"></div>
       </div>
 
+      <!-- 2-Person Split Settlement Card -->
+      <div class="split-box">
+        <div class="day-num">SPLIT BILLING ・ 二人付款與拆帳結算</div>
+        <div class="split-grid">
+          <div class="person-card">
+            <div class="person-name">👤 Anthony (Ngai)</div>
+            <div class="person-stat">已代墊付款：<strong id="anthonyPaid">HK$ 3,466.0</strong></div>
+            <div class="person-stat">個人應承擔：<span id="anthonyShare">HK$ 1,733.0</span></div>
+          </div>
+          <div class="person-card">
+            <div class="person-name">👤 Tsz Kin (Chau)</div>
+            <div class="person-stat">已代墊付款：<strong id="tszkinPaid">HK$ 0.0</strong></div>
+            <div class="person-stat">個人應承擔：<span id="tszkinShare">HK$ 1,733.0</span></div>
+          </div>
+        </div>
+        <div class="settlement-banner" id="settlementBanner">結算：Tsz Kin 需支付 Anthony HK$ 1,733.00</div>
+      </div>
+
+      <!-- Add Expense Form -->
       <div class="card">
         <div class="day-num">ADD EXPENSE ・ 記帳與收據掃描</div>
-        <div class="day-title" style="margin-bottom:10px;">新增支出項目</div>
+        <div class="day-title" style="margin-bottom:12px;">新增支出項目</div>
 
         <label class="receipt-upload-btn" for="receiptInput">
           <span>📷 拍照 / 上傳收據自動識別金額</span>
@@ -601,36 +761,85 @@
         <div id="ocrStatus" class="ocr-status"></div>
 
         <div class="form-grid">
-          <select id="expCategory" class="form-select">
-            <option value="食物">🍜 食物餐飲</option>
-            <option value="購物">🛍️ 購物手信</option>
-            <option value="住宿">🏨 住宿酒店</option>
-            <option value="機票">✈️ 機票航班</option>
-            <option value="交通">🚃 交通門票</option>
-          </select>
-          <select id="expCurrency" class="form-select">
-            <option value="JPY">🇯🇵 日圓 (JPY)</option>
-            <option value="HKD">🇭🇰 港幣 (HKD)</option>
-          </select>
+          <div>
+            <label class="form-label">支出分類</label>
+            <select id="expCategory" class="form-select">
+              <option value="購物">🛍️ 購物手信</option>
+              <option value="食物">🍜 食物餐飲</option>
+              <option value="住宿">🏨 住宿酒店</option>
+              <option value="機票">✈️ 機票航班</option>
+              <option value="交通">🚃 交通門票</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">付款貨幣</label>
+            <select id="expCurrency" class="form-select" onchange="updateLivePreview()">
+              <option value="JPY">🇯🇵 日圓 (JPY)</option>
+              <option value="HKD">🇭🇰 港幣 (HKD)</option>
+            </select>
+          </div>
         </div>
 
         <div class="form-grid">
-          <input type="number" id="expAmount" class="form-input" placeholder="金額 (例如: 4500)" step="0.01" />
-          <input type="date" id="expDate" class="form-input" value="2027-03-11" />
+          <div>
+            <label class="form-label">收據總金額（含稅）</label>
+            <input type="number" id="expAmount" class="form-input" placeholder="例如: 11000" step="0.01" oninput="updateLivePreview()" />
+          </div>
+          <div>
+            <label class="form-label">退稅選項 (Tax-Free)</label>
+            <select id="expTaxType" class="form-select" onchange="updateLivePreview()">
+              <option value="none">無退稅（含稅原價）</option>
+              <option value="instant10">免稅直減 10%（已扣稅）</option>
+              <option value="refund845">櫃檯退稅 ~8.45%（扣手續費）</option>
+            </select>
+          </div>
         </div>
 
-        <input type="text" id="expTitle" class="form-input" style="margin-bottom:8px;" placeholder="項目名稱（例如：湯咖哩午餐、輕井澤 Outlet）" />
+        <div class="form-grid">
+          <div>
+            <label class="form-label">邊個付款（墊支人）</label>
+            <select id="expPayer" class="form-select">
+              <option value="Anthony">👤 Anthony 先付</option>
+              <option value="TszKin">👤 Tsz Kin 先付</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">分攤方式</label>
+            <select id="expSplit" class="form-select">
+              <option value="equal">⚖️ 二人均分 (AA制)</option>
+              <option value="AnthonyOnly">👤 僅 Anthony 個人</option>
+              <option value="TszKinOnly">👤 僅 Tsz Kin 個人</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label class="form-label">消費日期</label>
+            <input type="date" id="expDate" class="form-input" value="2027-03-12" />
+          </div>
+          <div>
+            <label class="form-label">項目名稱</label>
+            <input type="text" id="expTitle" class="form-input" placeholder="例如：輕井澤 Outlet" />
+          </div>
+        </div>
+
+        <div class="live-preview-box">
+          <span id="previewBreakdown">輸入金額即時換算港幣...</span>
+          <strong id="previewHkdTotal">HK$ 0.00</strong>
+        </div>
 
         <button class="btn-muji-full" onclick="addExpense()">＋ 儲存支出紀錄</button>
       </div>
 
+      <!-- Ledger List -->
       <div class="card">
         <div class="day-header">
           <div>
             <div class="day-num">EXPENSE LEDGER</div>
             <div class="day-title">支出明細表</div>
           </div>
-          <select id="expFilterCat" class="form-select" style="width:auto; padding:4px 8px; font-size:12px;" onchange="renderExpenses()">
+          <select id="expFilterCat" class="form-select" style="width:auto; padding:5px 12px; font-size:12px; border-radius:999px;" onchange="renderExpenses()">
             <option value="all">全部分類</option>
             <option value="機票">機票</option>
             <option value="住宿">住宿</option>
@@ -695,7 +904,7 @@
         </div>
 
         <div class="item-desc" style="margin-top:8px;">
-          • <strong>機票總費用：</strong>HKD 3,466.00（已自動計入費用表）<br/>
+          • <strong>機票總費用：</strong>HKD 3,466.00（已計入費用表並設為 Anthony 先付・二人均分）<br/>
           • <strong>行李限額：</strong>每人已包 20kg 寄艙行李 + 1 件隨身物品（上限 7kg）。
         </div>
       </div>
@@ -743,7 +952,7 @@
     <!-- TAB 5: NOTES -->
     <section id="tab-notes" class="tab-section">
       <div class="card">
-        <div class="day-num">GRID NOTEBOOK</div>
+        <div class="day-num">NORDIC NOTEBOOK</div>
         <div class="day-title" style="margin-bottom:6px;">住宿資料・購物清單・隨手筆記</div>
         <div class="item-desc" style="margin-bottom:12px;">輸入內容會自動儲存於手機瀏覽器，離線亦可隨時查閱。</div>
         <textarea id="globalNotes" class="grid-notepad" placeholder="【住宿資料】&#10;• 東京酒店：&#10;• 輕井澤酒店：&#10;• 草津溫泉旅館：&#10;&#10;【必買清單】&#10;• 輕井澤 Outlet：&#10;• 下北澤古著 / 咖啡豆："></textarea>
@@ -770,7 +979,7 @@
     </button>
     <button class="nav-btn" onclick="switchTab('notes', this)">
       <span class="nav-icon">📝</span>
-      <span>方格筆記</span>
+      <span>隨手筆記</span>
     </button>
   </nav>
 
@@ -860,8 +1069,16 @@
         id: "exp-flight-z4t2wl",
         title: "HK Express 來回機票 (2人・PNR Z4T2WL)",
         category: "機票",
-        amount: 3466.00,
+        grossAmount: 3466.00,
+        taxRefundAmount: 0,
+        netAmount: 3466.00,
+        taxType: "none",
         currency: "HKD",
+        ratePer100: 4.85,
+        hkdNet: 3466.00,
+        hkdTaxRefund: 0,
+        payer: "Anthony",
+        split: "equal",
         date: "2026-10-26",
         receiptImg: ""
       }
@@ -870,28 +1087,85 @@
     let completedItems = JSON.parse(localStorage.getItem("tokyo27_done") || "{}");
     let dayMemos = JSON.parse(localStorage.getItem("tokyo27_memos") || "{}");
     let checklist = JSON.parse(localStorage.getItem("tokyo27_checklist") || "null") || defaultChecklist;
-    let expenses = JSON.parse(localStorage.getItem("tokyo27_expenses") || "null") || defaultExpenses;
-    let jpyPer100Rate = parseFloat(localStorage.getItem("tokyo27_jpy_rate") || "5.20");
+    let expenses = JSON.parse(localStorage.getItem("tokyo27_expenses_v2") || "null") || defaultExpenses;
+    let jpyPer100Rate = parseFloat(localStorage.getItem("tokyo27_jpy_rate") || "4.85");
     let pendingReceiptDataUrl = "";
     let currentFilter = "all";
 
     document.getElementById("jpyRateInput").value = jpyPer100Rate.toFixed(2);
+
+    async function fetchLiveRate(showNotify = false) {
+      const statusText = document.getElementById("rateStatusText");
+      statusText.textContent = "正在同步當日即時匯率...";
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/JPY");
+        const data = await res.json();
+        if (data && data.rates && data.rates.HKD) {
+          const livePer100 = parseFloat((data.rates.HKD * 100).toFixed(2));
+          jpyPer100Rate = livePer100;
+          document.getElementById("jpyRateInput").value = livePer100.toFixed(2);
+          localStorage.setItem("tokyo27_jpy_rate", String(livePer100));
+          const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          statusText.textContent = `✓ 已套用即時匯率（100 JPY = ${livePer100.toFixed(2)} HKD・${nowStr} 更新）`;
+          updateLivePreview();
+          if (showNotify) showToast(`已更新當日匯率：100 JPY = ${livePer100.toFixed(2)} HKD`);
+        }
+      } catch (e) {
+        statusText.textContent = "離線模式：使用已儲存匯率（可手動修改）";
+      }
+    }
 
     function updateRate() {
       const val = parseFloat(document.getElementById("jpyRateInput").value);
       if (val > 0) {
         jpyPer100Rate = val;
         localStorage.setItem("tokyo27_jpy_rate", String(val));
-        renderExpenses();
+        document.getElementById("rateStatusText").textContent = `已手動設定匯率：100 JPY = ${val.toFixed(2)} HKD`;
+        updateLivePreview();
       }
     }
 
-    function toHkd(amount, currency) {
-      if (currency === "HKD") return amount;
-      return amount * (jpyPer100Rate / 100);
+    function calcTaxAndHkd(gross, currency, taxType, rate100) {
+      let taxRefund = 0;
+      if (taxType === "instant10") {
+        taxRefund = gross - (gross / 1.1);
+      } else if (taxType === "refund845") {
+        taxRefund = gross * 0.0845;
+      }
+      const net = Math.max(0, gross - taxRefund);
+      const factor = currency === "HKD" ? 1 : (rate100 / 100);
+      return {
+        taxRefund,
+        net,
+        hkdNet: net * factor,
+        hkdTaxRefund: taxRefund * factor
+      };
     }
 
-    // Receipt Photo & OCR
+    function updateLivePreview() {
+      const gross = parseFloat(document.getElementById("expAmount").value) || 0;
+      const currency = document.getElementById("expCurrency").value;
+      const taxType = document.getElementById("expTaxType").value;
+      const calc = calcTaxAndHkd(gross, currency, taxType, jpyPer100Rate);
+
+      const breakdownEl = document.getElementById("previewBreakdown");
+      const totalEl = document.getElementById("previewHkdTotal");
+
+      if (gross <= 0) {
+        breakdownEl.textContent = "輸入金額即時換算港幣...";
+        totalEl.textContent = "HK$ 0.00";
+        return;
+      }
+
+      if (taxType !== "none") {
+        const sym = currency === "JPY" ? "¥" : "HK$";
+        breakdownEl.textContent = `退稅扣減 ${sym}${Math.round(calc.taxRefund).toLocaleString()} → 淨額 ${sym}${Math.round(calc.net).toLocaleString()}`;
+      } else {
+        breakdownEl.textContent = currency === "JPY" ? `按當日匯率 ${jpyPer100Rate.toFixed(2)} 換算` : "港幣直接入帳";
+      }
+      totalEl.textContent = `實支 HK$ ${calc.hkdNet.toFixed(2)}`;
+    }
+
     async function handleReceiptUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -900,7 +1174,6 @@
       statusEl.style.display = "block";
       statusEl.textContent = "⏳ 正在讀取收據相片並自動識別金額，請稍候...";
 
-      // Compress image for storage & OCR
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
@@ -921,7 +1194,8 @@
               const extracted = extractTotalFromReceipt(text);
               if (extracted) {
                 document.getElementById("expAmount").value = extracted;
-                statusEl.textContent = `✅ 已識別收據金額：${extracted}（請核對並填寫項目名稱後按儲存）`;
+                updateLivePreview();
+                statusEl.textContent = `✅ 已識別收據金額：${extracted}（請核對退稅選項與付款人後按儲存）`;
               } else {
                 statusEl.textContent = "📷 已附上收據相片，未能自動辨識總額，請手動輸入金額。";
               }
@@ -955,7 +1229,6 @@
       }
       if (candidate > 0) return candidate;
 
-      // Fallback: largest reasonable number on receipt
       const allNums = text.replace(/,/g, "").match(/\b\d{2,6}\b/g);
       if (allNums) {
         for (const n of allNums) {
@@ -969,39 +1242,54 @@
     function addExpense() {
       const category = document.getElementById("expCategory").value;
       const currency = document.getElementById("expCurrency").value;
-      const amount = parseFloat(document.getElementById("expAmount").value);
-      const date = document.getElementById("expDate").value || "2027-03-11";
+      const grossAmount = parseFloat(document.getElementById("expAmount").value);
+      const taxType = document.getElementById("expTaxType").value;
+      const payer = document.getElementById("expPayer").value;
+      const split = document.getElementById("expSplit").value;
+      const date = document.getElementById("expDate").value || "2027-03-12";
       const title = document.getElementById("expTitle").value.trim() || `${category}支出`;
 
-      if (!amount || amount <= 0) {
+      if (!grossAmount || grossAmount <= 0) {
         alert("請輸入有效金額");
         return;
       }
+
+      const calc = calcTaxAndHkd(grossAmount, currency, taxType, jpyPer100Rate);
 
       expenses.unshift({
         id: "exp-" + Date.now(),
         title,
         category,
-        amount,
+        grossAmount,
+        taxRefundAmount: calc.taxRefund,
+        netAmount: calc.net,
+        taxType,
         currency,
+        ratePer100: jpyPer100Rate,
+        hkdNet: calc.hkdNet,
+        hkdTaxRefund: calc.hkdTaxRefund,
+        payer,
+        split,
         date,
         receiptImg: pendingReceiptDataUrl
       });
 
-      localStorage.setItem("tokyo27_expenses", JSON.stringify(expenses));
+      localStorage.setItem("tokyo27_expenses_v2", JSON.stringify(expenses));
       document.getElementById("expAmount").value = "";
       document.getElementById("expTitle").value = "";
+      document.getElementById("expTaxType").value = "none";
       document.getElementById("receiptInput").value = "";
       document.getElementById("ocrStatus").style.display = "none";
       pendingReceiptDataUrl = "";
+      updateLivePreview();
 
       renderExpenses();
-      showToast("已新增支出紀錄");
+      showToast("已按當日匯率儲存支出紀錄");
     }
 
     function deleteExpense(id) {
       expenses = expenses.filter(e => e.id !== id);
-      localStorage.setItem("tokyo27_expenses", JSON.stringify(expenses));
+      localStorage.setItem("tokyo27_expenses_v2", JSON.stringify(expenses));
       renderExpenses();
     }
 
@@ -1014,18 +1302,64 @@
       const filterCat = document.getElementById("expFilterCat").value;
       const cats = ["機票", "住宿", "食物", "購物", "交通"];
       const catTotals = { "機票": 0, "住宿": 0, "食物": 0, "購物": 0, "交通": 0 };
+
       let grandTotalHkd = 0;
+      let totalTaxSavedHkd = 0;
+
+      let anthonyPaid = 0, tszkinPaid = 0;
+      let anthonyShare = 0, tszkinShare = 0;
 
       expenses.forEach(item => {
-        const hkd = toHkd(item.amount, item.currency);
-        grandTotalHkd += hkd;
+        const netHkd = item.hkdNet !== undefined ? item.hkdNet : (item.amount || 0);
+        const taxHkd = item.hkdTaxRefund || 0;
+
+        grandTotalHkd += netHkd;
+        totalTaxSavedHkd += taxHkd;
+
         if (catTotals[item.category] !== undefined) {
-          catTotals[item.category] += hkd;
+          catTotals[item.category] += netHkd;
+        }
+
+        if (item.payer === "TszKin") {
+          tszkinPaid += netHkd;
+        } else {
+          anthonyPaid += netHkd;
+        }
+
+        if (item.split === "AnthonyOnly") {
+          anthonyShare += netHkd;
+        } else if (item.split === "TszKinOnly") {
+          tszkinShare += netHkd;
+        } else {
+          anthonyShare += netHkd / 2;
+          tszkinShare += netHkd / 2;
         }
       });
 
       document.getElementById("totalHkdDisplay").textContent = `HK$ ${grandTotalHkd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      document.getElementById("perPersonDisplay").textContent = `平均每人（2人計）：HK$ ${(grandTotalHkd / 2).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const taxBadgeEl = document.getElementById("taxSavedBadge");
+      if (totalTaxSavedHkd > 0) {
+        taxBadgeEl.style.display = "inline-block";
+        taxBadgeEl.textContent = `✓ 累計已退稅扣減：HK$ ${totalTaxSavedHkd.toFixed(2)}`;
+      } else {
+        taxBadgeEl.style.display = "none";
+      }
+
+      document.getElementById("anthonyPaid").textContent = `HK$ ${anthonyPaid.toFixed(1)}`;
+      document.getElementById("anthonyShare").textContent = `HK$ ${anthonyShare.toFixed(1)}`;
+      document.getElementById("tszkinPaid").textContent = `HK$ ${tszkinPaid.toFixed(1)}`;
+      document.getElementById("tszkinShare").textContent = `HK$ ${tszkinShare.toFixed(1)}`;
+
+      const diff = anthonyPaid - anthonyShare;
+      const bannerEl = document.getElementById("settlementBanner");
+      if (Math.abs(diff) < 0.05) {
+        bannerEl.textContent = "結算：雙方已完全平帳（HK$ 0.00）";
+      } else if (diff > 0) {
+        bannerEl.textContent = `結算：Tsz Kin 需支付 Anthony HK$ ${diff.toFixed(2)}`;
+      } else {
+        bannerEl.textContent = `結算：Anthony 需支付 Tsz Kin HK$ ${Math.abs(diff).toFixed(2)}`;
+      }
 
       document.getElementById("catBreakdown").innerHTML = cats.map(c => `
         <div class="cat-mini">
@@ -1043,10 +1377,21 @@
       }
 
       listEl.innerHTML = filtered.map(item => {
-        const hkdVal = toHkd(item.amount, item.currency);
+        const netHkd = item.hkdNet !== undefined ? item.hkdNet : (item.amount || 0);
+        const gross = item.grossAmount || item.amount || 0;
+        const netOrig = item.netAmount !== undefined ? item.netAmount : gross;
+
+        const payerLabel = item.payer === "TszKin" ? "Tsz Kin付" : "Anthony付";
+        const splitLabel = item.split === "AnthonyOnly" ? "Anthony獨享" : (item.split === "TszKinOnly" ? "Tsz Kin獨享" : "AA均分");
+
+        const taxTag = item.taxType && item.taxType !== "none"
+          ? `<span class="exp-badge exp-badge-tax">已退稅 -${item.currency === "JPY" ? "¥" : "$"}${Math.round(item.taxRefundAmount || 0)}</span>`
+          : "";
+
         const origText = item.currency === "JPY"
-          ? `¥${item.amount.toLocaleString()} JPY`
-          : `HK$${item.amount.toLocaleString()}`;
+          ? `實付 ¥${Math.round(netOrig).toLocaleString()} (@${(item.ratePer100 || jpyPer100Rate).toFixed(2)})`
+          : `HK$${netOrig.toLocaleString()}`;
+
         const thumbHtml = item.receiptImg
           ? `<img src="${item.receiptImg}" class="exp-thumb" onclick="viewReceipt('${item.receiptImg}')" title="點擊放大收據" />`
           : "";
@@ -1056,10 +1401,15 @@
             ${thumbHtml}
             <div style="flex:1; min-width:0;">
               <div class="item-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</div>
-              <div class="item-desc"><span class="exp-badge">${item.category}</span>${item.date}</div>
+              <div class="item-desc" style="margin-top:4px;">
+                <span class="exp-badge">${item.category}</span>
+                <span class="exp-badge exp-badge-payer">${payerLabel}・${splitLabel}</span>
+                ${taxTag}
+              </div>
+              <div class="item-desc" style="font-size:11px; margin-top:2px;">${item.date}</div>
             </div>
             <div class="exp-amount">
-              <div class="exp-hkd">HK$ ${hkdVal.toFixed(1)}</div>
+              <div class="exp-hkd">HK$ ${netHkd.toFixed(1)}</div>
               <div class="exp-orig">${origText}</div>
             </div>
             <button class="del-btn" onclick="deleteExpense('${item.id}')">×</button>
@@ -1142,7 +1492,7 @@
       container.innerHTML = checklist.map((item, idx) => `
         <div class="check-row ${item.done ? "checked" : ""}">
           <div class="check-row-left" onclick="toggleCheck(${idx})">
-            <input type="checkbox" ${item.done ? "checked" : ""} style="accent-color: #4A6B53; width:16px; height:16px;" />
+            <input type="checkbox" ${item.done ? "checked" : ""} style="accent-color: #1E3F32; width:16px; height:16px;" />
             <span>${item.text}</span>
           </div>
           <button class="del-btn" onclick="deleteCheck(${idx})">×</button>
@@ -1203,6 +1553,7 @@
     renderItinerary();
     renderExpenses();
     renderChecklist();
+    fetchLiveRate(false);
   </script>
 </body>
 </html>
