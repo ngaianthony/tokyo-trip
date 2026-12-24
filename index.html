@@ -11,607 +11,122 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg-canvas: #F3F5F4;
-      --bg-card: #FFFFFF;
-      --bg-sage: #E6ECE9;
-      --bg-subtle: #EDF1EF;
-      --forest-deep: #1E3F32;
-      --forest-mid: #2D5A48;
-      --forest-light: #E3EDE8;
-      --nordic-oak: #C89F65;
-      --nordic-oak-bg: #FBF6EE;
-      --text-main: #1F2924;
-      --text-muted: #5C6B64;
-      --text-light: #8E9C95;
-      --border-color: #DCE3DF;
-      --shadow: 0 4px 16px rgba(30, 63, 50, 0.06);
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-pill: 999px;
+      --bg-canvas: #F3F5F4; --bg-card: #FFFFFF; --bg-sage: #E6ECE9; --bg-subtle: #EDF1EF;
+      --forest-deep: #1E3F32; --forest-mid: #2D5A48; --forest-light: #E3EDE8;
+      --nordic-oak-bg: #FBF6EE; --text-main: #1F2924; --text-muted: #5C6B64; --text-light: #8E9C95;
+      --border-color: #DCE3DF; --shadow: 0 4px 16px rgba(30, 63, 50, 0.06);
+      --radius-lg: 18px; --radius-md: 12px; --radius-pill: 999px;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
-
-    body {
-      font-family: "Microsoft JhengHei", "微軟正黑體", "PingFang HK", "Noto Sans TC", sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
-      line-height: 1.65;
-      padding-bottom: 92px;
-    }
-
-    header {
-      background: linear-gradient(135deg, #1E3F32 0%, #295242 100%);
-      color: #FFFFFF;
-      padding: calc(18px + env(safe-area-inset-top)) 20px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-      box-shadow: 0 6px 20px rgba(30, 63, 50, 0.16);
-    }
-
-    .header-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-
-    .brand-tag {
-      display: inline-block;
-      background-color: rgba(255, 255, 255, 0.16);
-      color: #E3EDE8;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      padding: 3px 10px;
-      border-radius: var(--radius-pill);
-    }
-
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background-color: rgba(74, 222, 128, 0.18);
-      color: #BBF7D0;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-    }
-
-    .sync-dot { width: 6px; height: 6px; border-radius: 50%; background-color: #4ADE80; }
-    .sync-badge.offline { background-color: rgba(251, 191, 36, 0.2); color: #FDE68A; }
-    .sync-badge.offline .sync-dot { background-color: #FBBF24; }
-
+    body { font-family: "Microsoft JhengHei", "微軟正黑體", "PingFang HK", "Noto Sans TC", sans-serif; background: var(--bg-canvas); color: var(--text-main); line-height: 1.65; padding-bottom: 92px; }
+    header { background: linear-gradient(135deg, #1E3F32 0%, #295242 100%); color: #FFF; padding: calc(18px + env(safe-area-inset-top)) 20px 20px; position: sticky; top: 0; z-index: 50; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; box-shadow: 0 6px 20px rgba(30, 63, 50, 0.16); }
+    .header-badges { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+    .brand-tag { background: rgba(255,255,255,0.16); color: #E3EDE8; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; padding: 3px 10px; border-radius: var(--radius-pill); }
+    .sync-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(74,222,128,0.18); color: #BBF7D0; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-pill); cursor: pointer; }
+    .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; }
+    .sync-badge.offline { background: rgba(251,191,36,0.2); color: #FDE68A; }
+    .sync-badge.offline .sync-dot { background: #FBBF24; }
     .header-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
-    h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.4px; color: #FFFFFF; }
+    h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.4px; }
     .subtitle { font-size: 12px; color: #C7D6CF; margin-top: 2px; }
-
-    .pnr-badge {
-      background-color: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      padding: 6px 12px;
-      font-size: 11px;
-      color: #FFFFFF;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
+    .pnr-badge { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24); padding: 6px 12px; font-size: 11px; color: #FFF; border-radius: var(--radius-pill); cursor: pointer; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     main { max-width: 680px; margin: 0 auto; padding: 16px; }
     .tab-section { display: none; animation: fadeIn 0.22s ease; }
     .tab-section.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .day-pills {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 12px;
-      margin-bottom: 8px;
-      scrollbar-width: none;
-    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .day-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 8px; scrollbar-width: none; }
     .day-pills::-webkit-scrollbar { display: none; }
-
-    .pill {
-      flex: 0 0 auto;
-      padding: 7px 15px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      font-size: 13px;
-      font-family: inherit;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-    }
-
-    .pill.active {
-      background: var(--forest-deep);
-      color: #FFFFFF;
-      border-color: var(--forest-deep);
-      font-weight: 700;
-      box-shadow: 0 3px 10px rgba(30, 63, 50, 0.2);
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .day-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--bg-subtle);
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-    }
-
-    .day-num {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--forest-mid);
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-    }
-
-    .day-title { font-size: 16px; font-weight: 700; margin-top: 2px; color: var(--text-main); }
-
-    .tag-pass {
-      font-size: 11px;
-      background: var(--forest-light);
-      color: var(--forest-deep);
-      padding: 4px 11px;
-      border-radius: var(--radius-pill);
-      font-weight: 700;
-    }
-
-    .timeline-item {
-      display: flex;
-      gap: 12px;
-      padding: 11px 0;
-      border-bottom: 1px dashed var(--bg-subtle);
-      align-items: flex-start;
-    }
+    .pill { flex: 0 0 auto; padding: 7px 15px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 13px; font-family: inherit; border-radius: var(--radius-pill); cursor: pointer; }
+    .pill.active { background: var(--forest-deep); color: #FFF; border-color: var(--forest-deep); font-weight: 700; box-shadow: 0 3px 10px rgba(30,63,50,0.2); }
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .day-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--bg-subtle); padding-bottom: 12px; margin-bottom: 12px; }
+    .day-num { font-size: 11px; font-weight: 700; color: var(--forest-mid); letter-spacing: 0.8px; text-transform: uppercase; }
+    .day-title { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .tag-pass { font-size: 11px; background: var(--forest-light); color: var(--forest-deep); padding: 4px 11px; border-radius: var(--radius-pill); font-weight: 700; }
+    .timeline-item { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--bg-subtle); align-items: flex-start; }
     .timeline-item:last-of-type { border-bottom: none; }
-
-    .check-box {
-      width: 20px;
-      height: 20px;
-      border: 2px solid var(--text-light);
-      border-radius: 7px;
-      margin-top: 2px;
-      flex-shrink: 0;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .timeline-item.done .check-box { background-color: var(--forest-deep); border-color: var(--forest-deep); }
+    .check-box { width: 20px; height: 20px; border: 2px solid var(--text-light); border-radius: 7px; margin-top: 2px; flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .timeline-item.done .check-box { background: var(--forest-deep); border-color: var(--forest-deep); }
     .timeline-item.done .check-box::after { content: "✓"; color: #FFF; font-size: 12px; font-weight: bold; }
     .timeline-item.done .item-content { opacity: 0.48; text-decoration: line-through; }
-
     .time-slot { font-size: 12px; font-weight: 700; color: var(--forest-mid); min-width: 44px; margin-top: 2px; }
     .item-content { flex: 1; }
     .item-title { font-size: 14px; font-weight: 700; }
     .item-desc { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
-
-    .map-link {
-      display: inline-block;
-      margin-top: 7px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--forest-deep);
-      background: var(--bg-sage);
-      padding: 4px 12px;
-      text-decoration: none;
-      border-radius: var(--radius-pill);
-    }
-
+    .map-link { display: inline-block; margin-top: 7px; font-size: 11px; font-weight: 600; color: var(--forest-deep); background: var(--bg-sage); padding: 4px 12px; text-decoration: none; border-radius: var(--radius-pill); }
     .day-memo { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bg-subtle); }
-    .day-memo input {
-      width: 100%;
-      background: var(--bg-subtle);
-      border: 1px solid transparent;
-      padding: 9px 14px;
-      font-size: 12px;
-      font-family: inherit;
-      color: var(--text-main);
-      border-radius: var(--radius-pill);
-      outline: none;
-    }
-    .day-memo input:focus { background: #FFFFFF; border-color: var(--forest-mid); }
-
-    .flight-route {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-subtle);
-      padding: 15px 16px;
-      border-radius: var(--radius-md);
-      margin: 10px 0;
-    }
-
+    .day-memo input { width: 100%; background: var(--bg-subtle); border: 1px solid transparent; padding: 9px 14px; font-size: 12px; font-family: inherit; color: var(--text-main); border-radius: var(--radius-pill); outline: none; }
+    .day-memo input:focus { background: #FFF; border-color: var(--forest-mid); }
+    .flight-route { display: flex; justify-content: space-between; align-items: center; background: var(--bg-subtle); padding: 15px 16px; border-radius: var(--radius-md); margin: 10px 0; }
     .airport-code { font-size: 22px; font-weight: 700; letter-spacing: 1px; color: var(--forest-deep); }
     .flight-time { font-size: 14px; font-weight: 700; color: var(--forest-mid); }
     .flight-meta { font-size: 11px; color: var(--text-muted); }
     .flight-arrow { text-align: center; font-size: 12px; color: var(--text-muted); }
-
-    .alert-box {
-      background: var(--nordic-oak-bg);
-      border: 1px solid #EAD7B7;
-      color: #6E4E1E;
-      padding: 14px 16px;
-      border-radius: var(--radius-lg);
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-
-    /* Expenses */
-    .budget-summary {
-      background: linear-gradient(145deg, #1E3F32 0%, #2C5847 100%);
-      color: #FFFFFF;
-      padding: 18px;
-      border-radius: var(--radius-lg);
-      margin-bottom: 16px;
-      box-shadow: 0 6px 18px rgba(30, 63, 50, 0.15);
-    }
+    .alert-box { background: var(--nordic-oak-bg); border: 1px solid #EAD7B7; color: #6E4E1E; padding: 14px 16px; border-radius: var(--radius-lg); font-size: 13px; margin-bottom: 16px; }
+    .budget-summary { background: linear-gradient(145deg, #1E3F32 0%, #2C5847 100%); color: #FFF; padding: 18px; border-radius: var(--radius-lg); margin-bottom: 16px; box-shadow: 0 6px 18px rgba(30,63,50,0.15); }
     .budget-summary .day-num { color: #A9C4B8; }
-    .total-amount { font-size: 29px; font-weight: 700; color: #FFFFFF; margin: 2px 0; font-variant-numeric: tabular-nums; }
-
-    .tax-saved-pill {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.16);
-      color: #E3EDE8;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 11px;
-      border-radius: var(--radius-pill);
-      margin-top: 4px;
-    }
-
-    .rate-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: #D2E0D9;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .rate-bar input {
-      width: 64px;
-      padding: 4px 8px;
-      border: none;
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--forest-deep);
-      font-weight: 700;
-      font-size: 12px;
-      font-family: inherit;
-      text-align: center;
-      border-radius: var(--radius-pill);
-    }
-
-    .btn-sync-rate {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 4px 10px;
-      font-size: 11px;
-      font-family: inherit;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      color: #FFFFFF;
-    }
-
-    .split-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-    }
-
+    .total-amount { font-size: 29px; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+    .tax-saved-pill { display: inline-block; background: rgba(255,255,255,0.16); color: #E3EDE8; font-size: 11px; font-weight: 700; padding: 3px 11px; border-radius: var(--radius-pill); margin-top: 4px; }
+    .rate-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #D2E0D9; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.15); }
+    .rate-bar input { width: 64px; padding: 4px 8px; border: none; background: rgba(255,255,255,0.92); color: var(--forest-deep); font-weight: 700; font-size: 12px; font-family: inherit; text-align: center; border-radius: var(--radius-pill); }
+    .btn-sync-rate { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.25); padding: 4px 10px; font-size: 11px; font-family: inherit; border-radius: var(--radius-pill); cursor: pointer; color: #FFF; }
+    .split-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
     .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
     .person-card { background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-md); }
     .person-name { font-size: 13px; font-weight: 700; color: var(--forest-deep); }
     .person-stat { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
     .person-stat strong { color: var(--text-main); font-size: 13px; }
-
-    .settlement-banner {
-      background: var(--forest-light);
-      color: var(--forest-deep);
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      border-radius: var(--radius-pill);
-      text-align: center;
-    }
-
+    .settlement-banner { background: var(--forest-light); color: var(--forest-deep); padding: 10px 14px; font-size: 13px; font-weight: 700; border-radius: var(--radius-pill); text-align: center; }
     .cat-breakdown { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 14px; }
-    .cat-mini { background: rgba(255, 255, 255, 0.12); padding: 7px 4px; text-align: center; border-radius: var(--radius-md); }
+    .cat-mini { background: rgba(255,255,255,0.12); padding: 7px 4px; text-align: center; border-radius: var(--radius-md); }
     .cat-mini-label { font-size: 11px; color: #C7D6CF; }
-    .cat-mini-val { font-size: 12px; font-weight: 700; color: #FFFFFF; margin-top: 2px; }
-
-    .upload-wrapper {
-      position: relative;
-      width: 100%;
-      margin-bottom: 12px;
-    }
-
-    .receipt-upload-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 14px;
-      background: var(--forest-light);
-      border: 1.5px dashed var(--forest-mid);
-      color: var(--forest-deep);
-      font-size: 14px;
-      font-weight: 700;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-    }
-
-    .file-overlay-input {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
-      z-index: 5;
-    }
-
-    .pending-preview-bar {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      background: var(--bg-subtle);
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-      margin-bottom: 10px;
-    }
-
-    .pending-preview-bar img {
-      width: 46px;
-      height: 46px;
-      object-fit: cover;
-      border-radius: 8px;
-    }
-
-    .ocr-status {
-      font-size: 12px;
-      color: var(--forest-deep);
-      background: var(--bg-sage);
-      padding: 9px 12px;
-      border-radius: var(--radius-md);
-      margin-bottom: 12px;
-      display: none;
-    }
-
-    .form-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .detected-curr-pill {
-      background: var(--forest-deep);
-      color: #FFFFFF;
-      font-size: 10px;
-      padding: 1px 7px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-    }
-
+    .cat-mini-val { font-size: 12px; font-weight: 700; margin-top: 2px; }
+    .upload-wrapper { position: relative; width: 100%; margin-bottom: 12px; }
+    .receipt-upload-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; background: var(--forest-light); border: 1.5px dashed var(--forest-mid); color: var(--forest-deep); font-size: 14px; font-weight: 700; border-radius: var(--radius-md); cursor: pointer; }
+    .file-overlay-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 5; }
+    .pending-preview-bar { display: none; align-items: center; gap: 10px; background: var(--bg-subtle); padding: 8px 12px; border-radius: var(--radius-md); margin-bottom: 10px; }
+    .pending-preview-bar img { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; }
+    .ocr-status { font-size: 12px; color: var(--forest-deep); background: var(--bg-sage); padding: 9px 12px; border-radius: var(--radius-md); margin-bottom: 12px; display: none; }
+    .form-label { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .detected-curr-pill { background: var(--forest-deep); color: #FFF; font-size: 10px; padding: 1px 7px; border-radius: var(--radius-pill); cursor: pointer; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
-
-    .form-input, .form-select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-canvas);
-      font-size: 13px;
-      color: var(--text-main);
-      border-radius: var(--radius-md);
-      outline: none;
-      font-family: inherit;
-    }
-
-    .live-preview-box {
-      background: var(--bg-subtle);
-      padding: 10px 14px;
-      font-size: 12px;
-      color: var(--text-muted);
-      border-radius: var(--radius-md);
-      margin-bottom: 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .form-input, .form-select { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); background: var(--bg-canvas); font-size: 13px; color: var(--text-main); border-radius: var(--radius-md); outline: none; font-family: inherit; }
+    .live-preview-box { background: var(--bg-subtle); padding: 10px 14px; font-size: 12px; color: var(--text-muted); border-radius: var(--radius-md); margin-bottom: 11px; display: flex; justify-content: space-between; align-items: center; }
     .live-preview-box strong { color: var(--forest-deep); font-size: 14px; }
-
-    .btn-muji-full {
-      width: 100%;
-      background: var(--forest-deep);
-      color: #FFF;
-      border: none;
-      padding: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      font-family: inherit;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(30, 63, 50, 0.18);
-    }
-
-    .expense-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 13px 0;
-      border-bottom: 1px solid var(--bg-subtle);
-      gap: 10px;
-    }
+    .btn-muji-full { width: 100%; background: var(--forest-deep); color: #FFF; border: none; padding: 12px; font-size: 14px; font-weight: 700; font-family: inherit; border-radius: var(--radius-pill); cursor: pointer; box-shadow: 0 4px 12px rgba(30,63,50,0.18); }
+    .expense-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 13px 0; border-bottom: 1px solid var(--bg-subtle); gap: 10px; }
     .expense-item:last-child { border-bottom: none; }
-
-    .exp-badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 8px;
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-      border-radius: var(--radius-pill);
-      margin-right: 4px;
-    }
+    .exp-badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; background: var(--bg-subtle); color: var(--text-muted); border-radius: var(--radius-pill); margin-right: 4px; }
     .exp-badge-tax { background: var(--nordic-oak-bg); color: #8A5E22; }
     .exp-badge-payer { background: var(--forest-light); color: var(--forest-deep); }
-
-    .exp-thumb {
-      width: 44px;
-      height: 44px;
-      object-fit: cover;
-      border-radius: 10px;
-      cursor: pointer;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
+    .exp-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; cursor: pointer; flex-shrink: 0; margin-top: 2px; }
     .exp-amount { text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; }
     .exp-hkd { font-size: 14px; font-weight: 700; color: var(--forest-deep); }
     .exp-orig { font-size: 11px; color: var(--text-muted); }
-
     .add-row { display: flex; gap: 8px; margin-bottom: 14px; }
-    .add-row input {
-      flex: 1; padding: 10px 14px; border: 1px solid var(--border-color);
-      background: var(--bg-canvas); font-size: 13px; font-family: inherit;
-      border-radius: var(--radius-pill); outline: none;
-    }
-    .btn-muji {
-      background: var(--forest-deep); color: #FFF; border: none;
-      padding: 0 18px; font-size: 13px; font-weight: 700; font-family: inherit;
-      border-radius: var(--radius-pill); cursor: pointer;
-    }
-    .check-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 11px 4px; border-bottom: 1px solid var(--bg-subtle); font-size: 14px;
-    }
+    .add-row input { flex: 1; padding: 10px 14px; border: 1px solid var(--border-color); background: var(--bg-canvas); font-size: 13px; font-family: inherit; border-radius: var(--radius-pill); outline: none; }
+    .btn-muji { background: var(--forest-deep); color: #FFF; border: none; padding: 0 18px; font-size: 13px; font-weight: 700; font-family: inherit; border-radius: var(--radius-pill); cursor: pointer; }
+    .check-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 4px; border-bottom: 1px solid var(--bg-subtle); font-size: 14px; }
     .check-row-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
     .check-row.checked span { text-decoration: line-through; color: var(--text-light); }
     .del-btn { color: var(--text-light); background: none; border: none; font-size: 17px; cursor: pointer; padding: 0 6px; }
-
-    .grid-notepad {
-      width: 100%; min-height: 260px; padding: 16px; border: 1px solid var(--border-color);
-      background-color: var(--bg-canvas);
-      font-size: 14px; line-height: 22px; color: var(--text-main);
-      border-radius: var(--radius-md);
-      resize: vertical; outline: none; font-family: inherit;
-    }
-
-    nav {
-      position: fixed;
-      bottom: 10px;
-      left: 12px;
-      right: 12px;
-      max-width: 656px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-pill);
-      display: flex;
-      justify-content: space-around;
-      padding: 7px 6px;
-      box-shadow: 0 8px 24px rgba(30, 63, 50, 0.12);
-      z-index: 100;
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      color: var(--text-light);
-      font-size: 10px;
-      font-family: inherit;
-      padding: 5px 4px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      flex: 1;
-    }
-
+    .grid-notepad { width: 100%; min-height: 260px; padding: 16px; border: 1px solid var(--border-color); background: var(--bg-canvas); font-size: 14px; line-height: 22px; color: var(--text-main); border-radius: var(--radius-md); resize: vertical; outline: none; font-family: inherit; }
+    nav { position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 656px; margin: 0 auto; background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); border: 1px solid var(--border-color); border-radius: var(--radius-pill); display: flex; justify-content: space-around; padding: 7px 6px; box-shadow: 0 8px 24px rgba(30,63,50,0.12); z-index: 100; }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-light); font-size: 10px; font-family: inherit; padding: 5px 4px; border-radius: var(--radius-pill); cursor: pointer; flex: 1; }
     .nav-btn.active { background: var(--forest-light); color: var(--forest-deep); font-weight: 700; }
     .nav-icon { font-size: 16px; }
-
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 28, 22, 0.85);
-      z-index: 300;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,28,22,0.85); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
     .modal.show { display: flex; }
     .modal img { max-width: 100%; max-height: 85vh; border-radius: var(--radius-lg); }
-
-    .toast {
-      position: fixed;
-      bottom: 82px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--forest-deep);
-      color: #FFF;
-      padding: 8px 18px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: var(--radius-pill);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 200;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-    }
+    .toast { position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%); background: var(--forest-deep); color: #FFF; padding: 8px 18px; font-size: 12px; font-weight: 600; border-radius: var(--radius-pill); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 200; }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-
   <header>
     <div class="header-badges">
       <div class="brand-tag">NORDIC TRAVEL LOG</div>
-      <div id="syncBadge" class="sync-badge offline" onclick="pullFromCloud(true)" title="點擊立即從雲端同步">
+      <div id="syncBadge" class="sync-badge offline" onclick="pullFromCloud(true)">
         <span class="sync-dot"></span>
         <span id="syncLabel">正在連線雲端...</span>
       </div>
@@ -621,17 +136,13 @@
         <h1>東京・輕井澤・草津 旅誌</h1>
         <div class="subtitle">2027.03.11 (Thu) – 03.17 (Wed) ・ 雙人即時同步版</div>
       </div>
-      <div class="pnr-badge" onclick="copyPNR()">
-        <span>PNR: <strong>Z4T2WL</strong></span>
-        <span>📋</span>
-      </div>
+      <div class="pnr-badge" onclick="copyPNR()"><span>PNR: <strong>Z4T2WL</strong></span><span>📋</span></div>
     </div>
   </header>
 
   <main>
-    <!-- TAB 1: ITINERARY -->
     <section id="tab-itinerary" class="tab-section active">
-      <div class="day-pills" id="dayPills">
+      <div class="day-pills">
         <button class="pill active" onclick="filterDay('all', this)">全部 7 日</button>
         <button class="pill" onclick="filterDay('1', this)">Day 1</button>
         <button class="pill" onclick="filterDay('2', this)">Day 2 輕井澤</button>
@@ -644,7 +155,6 @@
       <div id="itineraryContainer"></div>
     </section>
 
-    <!-- TAB 2: EXPENSES -->
     <section id="tab-expenses" class="tab-section">
       <div class="budget-summary">
         <div class="day-num">NET TRIP EXPENSES ・ 旅程實際淨支出</div>
@@ -682,19 +192,17 @@
         <div class="day-title" style="margin-bottom:12px;">新增支出項目（自動識別貨幣＋同步）</div>
 
         <div class="upload-wrapper">
-          <div class="receipt-upload-btn">
-            <span>📷 拍照 / 從相簿選擇收據（自動識別）</span>
-          </div>
+          <div class="receipt-upload-btn"><span>📷 拍照 / 從相簿選擇收據（自動識別）</span></div>
           <input type="file" id="receiptInput" class="file-overlay-input" accept="image/*" onchange="handleReceiptUpload(event)" />
         </div>
 
         <div id="pendingPreviewBar" class="pending-preview-bar">
           <img id="pendingThumbImg" src="" alt="收據縮圖" />
-          <div style="flex:1; font-size:12px; color:var(--text-main);">
+          <div style="flex:1; font-size:12px;">
             <strong>已載入收據相片</strong>
             <div style="color:var(--text-muted); font-size:11px;">儲存後將同步顯示於明細表</div>
           </div>
-          <button class="del-btn" onclick="clearPendingReceipt()" title="移除相片">×</button>
+          <button class="del-btn" onclick="clearPendingReceipt()">×</button>
         </div>
 
         <div id="ocrStatus" class="ocr-status"></div>
@@ -713,7 +221,7 @@
           <div>
             <label class="form-label">
               <span>金額（自動識幣）</span>
-              <span id="detectedCurrPill" class="detected-curr-pill" onclick="toggleDetectedCurrency()" title="點擊可切換 JPY / HKD">🇯🇵 JPY</span>
+              <span id="detectedCurrPill" class="detected-curr-pill" onclick="toggleDetectedCurrency()">🇯🇵 JPY</span>
             </label>
             <input type="text" id="expAmount" class="form-input" inputmode="decimal" placeholder="例如 11000 或 HK$350" oninput="handleAmountTyping()" />
           </div>
@@ -784,80 +292,38 @@
       </div>
     </section>
 
-    <!-- TAB 3: FLIGHTS & TRANSPORT -->
     <section id="tab-transport" class="tab-section">
       <div class="alert-box">
         <strong>⚠️ 同行人證件提醒：</strong><br/>
         Trip.com 系統提示同行人 <strong>TSZ KIN CHAU</strong> 嘅護照有效期即將不足 6 個月，出發前請務必確認已續領新護照並更新機票資料。
       </div>
-
       <div class="card">
         <div class="day-num">FLIGHT RESERVATION ・ HK EXPRESS</div>
         <div class="day-title" style="margin-bottom:10px;">已確認航班（2人同行・隨心飛）</div>
         <div class="flight-route">
-          <div>
-            <div class="flight-meta">2027/03/11 (週四)</div>
-            <div class="airport-code">HKG</div>
-            <div class="flight-time">10:50</div>
-            <div class="flight-meta">香港機場 T2</div>
-          </div>
+          <div><div class="flight-meta">2027/03/11 (週四)</div><div class="airport-code">HKG</div><div class="flight-time">10:50</div><div class="flight-meta">香港機場 T2</div></div>
           <div class="flight-arrow"><div>UO 870</div><div>─────✈─────</div><div>直飛 4h05m</div></div>
-          <div style="text-align:right;">
-            <div class="flight-meta">2027/03/11 (週四)</div>
-            <div class="airport-code">NRT</div>
-            <div class="flight-time">15:55</div>
-            <div class="flight-meta">成田機場 T2</div>
-          </div>
+          <div style="text-align:right;"><div class="flight-meta">2027/03/11 (週四)</div><div class="airport-code">NRT</div><div class="flight-time">15:55</div><div class="flight-meta">成田機場 T2</div></div>
         </div>
         <div class="flight-route">
-          <div>
-            <div class="flight-meta">2027/03/17 (週三)</div>
-            <div class="airport-code">NRT</div>
-            <div class="flight-time">16:55</div>
-            <div class="flight-meta">成田機場 T2</div>
-          </div>
+          <div><div class="flight-meta">2027/03/17 (週三)</div><div class="airport-code">NRT</div><div class="flight-time">16:55</div><div class="flight-meta">成田機場 T2</div></div>
           <div class="flight-arrow"><div>UO 871</div><div>─────✈─────</div><div>直飛 5h25m</div></div>
-          <div style="text-align:right;">
-            <div class="flight-meta">2027/03/17 (週三)</div>
-            <div class="airport-code">HKG</div>
-            <div class="flight-time">21:20</div>
-            <div class="flight-meta">香港機場 T1</div>
-          </div>
+          <div style="text-align:right;"><div class="flight-meta">2027/03/17 (週三)</div><div class="airport-code">HKG</div><div class="flight-time">21:20</div><div class="flight-meta">香港機場 T1</div></div>
         </div>
         <div class="item-desc" style="margin-top:8px;">
           • <strong>機票總費用：</strong>HKD 3,466.00（已計入費用表並設為 Anthony 先付・二人均分）<br/>
           • <strong>行李限額：</strong>每人已包 20kg 寄艙行李 + 1 件隨身物品（上限 7kg）。
         </div>
       </div>
-
       <div class="card">
         <div class="day-num">RAIL & BUS GUIDE</div>
         <div class="day-title" style="margin-bottom:10px;">跨區交通攻略（建議買 JR 東京廣域周遊券）</div>
-        <div class="timeline-item">
-          <div class="time-slot">Day 2</div>
-          <div class="item-content">
-            <div class="item-title">東京 / 上野 → 輕井澤</div>
-            <div class="item-desc">乘搭北陸新幹線（Hakutaka / Asama 號），車程約 60–70 分鐘。可用 JR Tokyo Wide Pass 劃位。</div>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="time-slot">Day 3</div>
-          <div class="item-content">
-            <div class="item-title">輕井澤 → 草津溫泉</div>
-            <div class="item-desc">於輕井澤站北口乘搭「草輕交通」或「西武高原巴士」直達草津溫泉巴士總站（車程約 75 分鐘）。</div>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="time-slot">Day 4</div>
-          <div class="item-content">
-            <div class="item-title">草津溫泉 → 上野 / 東京</div>
-            <div class="item-desc">先搭 JR 巴士至「長野原草津口站」，轉乘 JR 特急「草津・四萬號」返回上野（全程可用 JR Pass）。</div>
-          </div>
-        </div>
+        <div class="timeline-item"><div class="time-slot">Day 2</div><div class="item-content"><div class="item-title">東京 / 上野 → 輕井澤</div><div class="item-desc">乘搭北陸新幹線（Hakutaka / Asama 號），車程約 60–70 分鐘。可用 JR Tokyo Wide Pass 劃位。</div></div></div>
+        <div class="timeline-item"><div class="time-slot">Day 3</div><div class="item-content"><div class="item-title">輕井澤 → 草津溫泉</div><div class="item-desc">於輕井澤站北口乘搭「草輕交通」或「西武高原巴士」直達草津溫泉巴士總站（車程約 75 分鐘）。</div></div></div>
+        <div class="timeline-item"><div class="time-slot">Day 4</div><div class="item-content"><div class="item-title">草津溫泉 → 上野 / 東京</div><div class="item-desc">先搭 JR 巴士至「長野原草津口站」，轉乘 JR 特急「草津・四萬號」返回上野（全程可用 JR Pass）。</div></div></div>
       </div>
     </section>
 
-    <!-- TAB 4: CHECKLIST -->
     <section id="tab-checklist" class="tab-section">
       <div class="card">
         <div class="day-num">PACKING & PREP</div>
@@ -870,7 +336,6 @@
       </div>
     </section>
 
-    <!-- TAB 5: NOTES -->
     <section id="tab-notes" class="tab-section">
       <div class="card">
         <div class="day-num">SHARED NOTEBOOK</div>
@@ -882,99 +347,60 @@
   </main>
 
   <nav>
-    <button class="nav-btn active" onclick="switchTab('itinerary', this)">
-      <span class="nav-icon">🗓️</span>
-      <span>每日行程</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('expenses', this)">
-      <span class="nav-icon">💴</span>
-      <span>費用表</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('transport', this)">
-      <span class="nav-icon">✈️</span>
-      <span>航班交通</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('checklist', this)">
-      <span class="nav-icon">☑️</span>
-      <span>行前清單</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('notes', this)">
-      <span class="nav-icon">📝</span>
-      <span>共享筆記</span>
-    </button>
+    <button class="nav-btn active" onclick="switchTab('itinerary', this)"><span class="nav-icon">🗓️</span><span>每日行程</span></button>
+    <button class="nav-btn" onclick="switchTab('expenses', this)"><span class="nav-icon">💴</span><span>費用表</span></button>
+    <button class="nav-btn" onclick="switchTab('transport', this)"><span class="nav-icon">✈️</span><span>航班交通</span></button>
+    <button class="nav-btn" onclick="switchTab('checklist', this)"><span class="nav-icon">☑️</span><span>行前清單</span></button>
+    <button class="nav-btn" onclick="switchTab('notes', this)"><span class="nav-icon">📝</span><span>共享筆記</span></button>
   </nav>
 
-  <div id="imgModal" class="modal" onclick="this.classList.remove('show')">
-    <img id="modalImg" src="" alt="收據預覽" />
-  </div>
-
+  <div id="imgModal" class="modal" onclick="this.classList.remove('show')"><img id="modalImg" src="" alt="收據預覽" /></div>
   <div id="toast" class="toast">已複製訂單編號 Z4T2WL</div>
 
   <script>
     const FIREBASE_DB_URL = "https://tokyo-trip-2027-7f0fe-default-rtdb.asia-southeast1.firebasedatabase.app";
     const CLOUD_NODE = `${FIREBASE_DB_URL.replace(/\/$/, "")}/tokyo2027_shared.json`;
-    const isCloudConfigured = FIREBASE_DB_URL.startsWith("https://");
 
     const itineraryData = [
-      {
-        day: 1, date: "3月11日 (週四)", title: "抵達東京 → 市區入住", pass: "",
-        items: [
-          { id: "d1-1", time: "15:55", title: "抵達成田國際機場 (T2)", desc: "入境手續、領取行李。建議於機場 JR 服務中心兌換「JR 東京廣域周遊券」，設定由明日 (3/12) 起連續 3 日有效。", map: "成田國際機場" },
-          { id: "d1-2", time: "17:30", title: "乘車前往東京市區酒店", desc: "搭 Skyliner 至上野，或成田特快 N'EX 至新宿／東京站。建議寄存大件行李於市區酒店，帶輕便背囊出發去輕井澤。", map: "上野站" },
-          { id: "d1-3", time: "20:00", title: "市區晚餐＆休息", desc: "酒店附近食拉麵或居酒屋，行便利店買早餐及飲品。", map: "" }
-        ]
-      },
-      {
-        day: 2, date: "3月12日 (週五)", title: "東京 → 輕井澤 Outlet 血拼", pass: "JR Pass Day 1",
-        items: [
-          { id: "d2-1", time: "08:30", title: "乘搭北陸新幹線前往輕井澤", desc: "由東京站或上野站出發，車程約 1 小時。高原氣溫比東京低 5–8°C，記得帶防風外套。", map: "輕井澤站" },
-          { id: "d2-2", time: "10:00", title: "輕井澤王子購物廣場 (Outlet)", desc: "車站南口直達，匯聚約 240 間品牌，環境開揚好行。建議預留大半日慢慢尋寶。", map: "輕井澤王子購物廣場" },
-          { id: "d2-3", time: "16:30", title: "舊輕井澤銀座通散步", desc: "行逛特色果醬店、麵包店（澤村 / 淺野屋）及精品咖啡館。", map: "舊輕井澤銀座通" },
-          { id: "d2-4", time: "19:00", title: "入住輕井澤酒店", desc: "享受高原寧靜夜晚，整理明日前往草津溫泉嘅行裝。", map: "" }
-        ]
-      },
-      {
-        day: 3, date: "3月13日 (週六)", title: "輕井澤 → 草津溫泉一泊二食", pass: "巴士直達",
-        items: [
-          { id: "d3-1", time: "10:00", title: "乘搭巴士前往草津溫泉", desc: "於輕井澤站北口乘搭草輕交通或西武高原巴士，車程約 1 小時 15 分鐘直達草津。", map: "草津溫泉巴士總站" },
-          { id: "d3-2", time: "12:00", title: "溫泉旅館寄存行李＆午餐", desc: "先放低行李，於湯畑周邊品嚐上州牛料理或手打蕎麥麵。", map: "" },
-          { id: "d3-3", time: "14:30", title: "草津溫泉 湯畑・熱乃湯・足湯", desc: "草津核心地標，欣賞木製導水槽白煙景象、浸免費足湯、買溫泉饅頭，可順道睇傳統「湯揉表演」。", map: "草津溫泉 湯畑" },
-          { id: "d3-4", time: "18:30", title: "旅館懷石料理＆夜間湯畑點燈", desc: "享用一泊二食晚餐，夜晚出外影湯畑點燈夜景，再浸正宗硫磺名湯。", map: "" }
-        ]
-      },
-      {
-        day: 4, date: "3月14日 (週日)", title: "草津溫泉 → 返回東京市區", pass: "JR Pass Day 3",
-        items: [
-          { id: "d4-1", time: "09:00", title: "晨湯・西之河原公園散步", desc: "歎完旅館早餐後，行去西之河原公園睇沿途湧出嘅溫泉溪流。", map: "西之河原公園" },
-          { id: "d4-2", time: "12:00", title: "JR 巴士轉乘特急返回東京", desc: "草津總站搭 JR 巴士至「長野原草津口站」，再轉 JR 特急「草津・四萬號」直達上野（可用 JR Pass）。", map: "長野原草津口站" },
-          { id: "d4-3", time: "16:30", title: "東京市區酒店 Check-in", desc: "取回寄存行李並辦理入住，晚上可到銀座、澀谷或新宿行街食飯。", map: "" }
-        ]
-      },
-      {
-        day: 5, date: "3月15日 (週一)", title: "下北澤文青古著＋咖啡漫遊", pass: "",
-        items: [
-          { id: "d5-1", time: "11:00", title: "前往下北澤", desc: "由新宿搭小田急線，或由澀谷搭京王井之頭線，車程僅 5–10 分鐘。", map: "下北澤站" },
-          { id: "d5-2", time: "12:30", title: "下北澤午餐：人氣湯咖哩", desc: "下北澤係東京湯咖哩激戰區（如 Rojiura Curry SAMURAI / Magic Spice），必試濃郁香料湯底。", map: "下北澤" },
-          { id: "d5-3", time: "14:00", title: "古著尋寶＆下北線路街 (Reload / Bonus Track)", desc: "穿梭南口與北口巷弄行日系古著店、選物店、黑膠唱片舖，再去文青商場 Reload 歎手沖咖啡。", map: "reload 下北澤" },
-          { id: "d5-4", time: "18:30", title: "澀谷 / 惠比壽晚餐", desc: "搭井之頭線幾分鐘即達澀谷，可順道行 PARCO 或預約 Shibuya Sky 睇夜景。", map: "澀谷" }
-        ]
-      },
-      {
-        day: 6, date: "3月16日 (週二)", title: "東京市區自由購物／補貨日", pass: "",
-        items: [
-          { id: "d6-1", time: "09:00", title: "築地場外市場食海鮮早餐", desc: "食新鮮刺身丼、玉子燒及現烤海鮮小食。", map: "築地場外市場" },
-          { id: "d6-2", time: "13:00", title: "表參道 / 原宿 / 新宿最後補貨", desc: "購買手信、藥妝、咖啡豆及日系服飾。", map: "表參道" },
-          { id: "d6-3", time: "19:30", title: "東京告別晚餐（燒肉／壽司）", desc: "建議預早訂位，享受旅程最後一晚大餐。", map: "" }
-        ]
-      },
-      {
-        day: 7, date: "3月17日 (週三)", title: "最後衝刺 → 前往成田機場返港", pass: "",
-        items: [
-          { id: "d7-1", time: "10:00", title: "酒店退房＆寄存行李", desc: "把握最後時間於車站附近飲咖啡、買手信。", map: "" },
-          { id: "d7-2", time: "13:30", title: "出發前往成田機場 (T2)", desc: "建議最遲 13:30 搭 Skyliner 或 N'EX 出發，預留充足時間寄艙及行免稅店。", map: "成田國際機場 第2航廈" },
-          { id: "d7-3", time: "16:55", title: "乘搭 UO 871 返港", desc: "16:55 起飛，預計 21:20 抵達香港國際機場 T1。", map: "" }
-        ]
-      }
+      { day: 1, date: "3月11日 (週四)", title: "抵達東京 → 市區入住", pass: "", items: [
+        { id: "d1-1", time: "15:55", title: "抵達成田國際機場 (T2)", desc: "入境手續、領取行李。建議於機場 JR 服務中心兌換「JR 東京廣域周遊券」，設定由明日 (3/12) 起連續 3 日有效。", map: "成田國際機場" },
+        { id: "d1-2", time: "17:30", title: "乘車前往東京市區酒店", desc: "搭 Skyliner 至上野，或成田特快 N'EX 至新宿／東京站。建議寄存大件行李於市區酒店，帶輕便背囊出發去輕井澤。", map: "上野站" },
+        { id: "d1-3", time: "20:00", title: "市區晚餐＆休息", desc: "酒店附近食拉麵或居酒屋，行便利店買早餐及飲品。", map: "" }
+      ]},
+      { day: 2, date: "3月12日 (週五)", title: "東京 → 輕井澤 Outlet 血拼", pass: "JR Pass Day 1", items: [
+        { id: "d2-1", time: "08:30", title: "乘搭北陸新幹線前往輕井澤", desc: "由東京站或上野站出發，車程約 1 小時。高原氣溫比東京低 5–8°C，記得帶防風外套。", map: "輕井澤站" },
+        { id: "d2-2", time: "10:00", title: "輕井澤王子購物廣場 (Outlet)", desc: "車站南口直達，匯聚約 240 間品牌，環境開揚好行。建議預留大半日慢慢尋寶。", map: "輕井澤王子購物廣場" },
+        { id: "d2-3", time: "16:30", title: "舊輕井澤銀座通散步", desc: "行逛特色果醬店、麵包店（澤村 / 淺野屋）及精品咖啡館。", map: "舊輕井澤銀座通" },
+        { id: "d2-4", time: "19:00", title: "入住輕井澤酒店", desc: "享受高原寧靜夜晚，整理明日前往草津溫泉嘅行裝。", map: "" }
+      ]},
+      { day: 3, date: "3月13日 (週六)", title: "輕井澤 → 草津溫泉一泊二食", pass: "巴士直達", items: [
+        { id: "d3-1", time: "10:00", title: "乘搭巴士前往草津溫泉", desc: "於輕井澤站北口乘搭草輕交通或西武高原巴士，車程約 1 小時 15 分鐘直達草津。", map: "草津溫泉巴士總站" },
+        { id: "d3-2", time: "12:00", title: "溫泉旅館寄存行李＆午餐", desc: "先放低行李，於湯畑周邊品嚐上州牛料理或手打蕎麥麵。", map: "" },
+        { id: "d3-3", time: "14:30", title: "草津溫泉 湯畑・熱乃湯・足湯", desc: "草津核心地標，欣賞木製導水槽白煙景象、浸免費足湯、買溫泉饅頭，可順道睇傳統「湯揉表演」。", map: "草津溫泉 湯畑" },
+        { id: "d3-4", time: "18:30", title: "旅館懷石料理＆夜間湯畑點燈", desc: "享用一泊二食晚餐，夜晚出外影湯畑點燈夜景，再浸正宗硫磺名湯。", map: "" }
+      ]},
+      { day: 4, date: "3月14日 (週日)", title: "草津溫泉 → 返回東京市區", pass: "JR Pass Day 3", items: [
+        { id: "d4-1", time: "09:00", title: "晨湯・西之河原公園散步", desc: "歎完旅館早餐後，行去西之河原公園睇沿途湧出嘅溫泉溪流。", map: "西之河原公園" },
+        { id: "d4-2", time: "12:00", title: "JR 巴士轉乘特急返回東京", desc: "草津總站搭 JR 巴士至「長野原草津口站」，再轉 JR 特急「草津・四萬號」直達上野（可用 JR Pass）。", map: "長野原草津口站" },
+        { id: "d4-3", time: "16:30", title: "東京市區酒店 Check-in", desc: "取回寄存行李並辦理入住，晚上可到銀座、澀谷或新宿行街食飯。", map: "" }
+      ]},
+      { day: 5, date: "3月15日 (週一)", title: "下北澤文青古著＋惠比壽牛排大餐", pass: "", items: [
+        { id: "d5-1", time: "11:00", title: "前往下北澤", desc: "由新宿搭小田急線，或由澀谷搭京王井之頭線，車程僅 5–10 分鐘。", map: "下北澤站" },
+        { id: "d5-2", time: "12:30", title: "下北澤午餐：人氣湯咖哩", desc: "下北澤係東京湯咖哩激戰區（如 Rojiura Curry SAMURAI / Magic Spice），必試濃郁香料湯底。", map: "下北澤" },
+        { id: "d5-3", time: "14:00", title: "古著尋寶＆下北線路街 (Reload / Bonus Track)", desc: "穿梭南口與北口巷弄行日系古著店、選物店、黑膠唱片舖，再去文青商場 Reload 歎手沖咖啡。", map: "reload 下北澤" },
+        { id: "d5-4", time: "18:30", title: "晚餐：Peter Luger Steak House Tokyo", desc: "惠比壽 4-19-19（JR 惠比壽站東口步行約8分鐘）。營業時間 17:00-23:00。必點：T-Bone Steak、厚切培根（夾餐前麵包）、奶油菠菜、海鮮冷盤、巧克力聖代。記得提前訂位，可順便預訂 Chocolate Chip Cookie 做手信。", map: "Peter Luger Steak House Tokyo 惠比壽" }
+      ]},
+      { day: 6, date: "3月16日 (週二)", title: "築地・牛舌之檸檬・市區補貨日", pass: "", items: [
+        { id: "d6-1", time: "09:00", title: "築地場外市場食海鮮早餐", desc: "食新鮮刺身丼、玉子燒及現烤海鮮小食。", map: "築地場外市場" },
+        { id: "d6-1b", time: "12:00", title: "午餐：東京牛舌之檸檬", desc: "人氣厚切牛舌名店（新宿店／淺草店），可點「極厚切牛舌＆A5黑毛和牛雙拼定食」，附牛舌湯、牛舌咖哩及山藥泥。建議提前網上預約。", map: "牛たんの檸檬 新宿" },
+        { id: "d6-2", time: "14:00", title: "表參道 / 原宿 / 新宿最後補貨", desc: "購買手信、藥妝、咖啡豆及日系服飾。", map: "表參道" },
+        { id: "d6-3", time: "19:30", title: "東京告別晚餐（燒肉／壽司）", desc: "建議預早訂位，享受旅程最後一晚大餐。", map: "" }
+      ]},
+      { day: 7, date: "3月17日 (週三)", title: "最後衝刺 → 前往成田機場返港", pass: "", items: [
+        { id: "d7-1", time: "10:00", title: "酒店退房＆寄存行李", desc: "把握最後時間於車站附近飲咖啡、買手信。", map: "" },
+        { id: "d7-2", time: "13:30", title: "出發前往成田機場 (T2)", desc: "建議最遲 13:30 搭 Skyliner 或 N'EX 出發，預留充足時間寄艙及行免稅店。", map: "成田國際機場 第2航廈" },
+        { id: "d7-3", time: "16:55", title: "乘搭 UO 871 返港", desc: "16:55 起飛，預計 21:20 抵達香港國際機場 T1。", map: "" }
+      ]}
     ];
 
     const defaultChecklist = [
@@ -989,25 +415,12 @@
       { id: "c9", text: "購買旅遊保險", done: false }
     ];
 
-    const defaultExpenses = [
-      {
-        id: "exp-flight-z4t2wl",
-        title: "HK Express 來回機票 (2人・PNR Z4T2WL)",
-        category: "機票",
-        grossAmount: 3466.00,
-        taxRefundAmount: 0,
-        netAmount: 3466.00,
-        taxType: "none",
-        currency: "HKD",
-        ratePer100: 4.85,
-        hkdNet: 3466.00,
-        hkdTaxRefund: 0,
-        payer: "Anthony",
-        split: "equal",
-        date: "2026-10-26",
-        receiptImg: ""
-      }
-    ];
+    const defaultExpenses = [{
+      id: "exp-flight-z4t2wl", title: "HK Express 來回機票 (2人・PNR Z4T2WL)", category: "機票",
+      grossAmount: 3466.00, taxRefundAmount: 0, netAmount: 3466.00, taxType: "none",
+      currency: "HKD", ratePer100: 4.85, hkdNet: 3466.00, hkdTaxRefund: 0,
+      payer: "Anthony", split: "equal", date: "2026-10-26", receiptImg: ""
+    }];
 
     let completedItems = JSON.parse(localStorage.getItem("tokyo27_done") || "{}");
     let dayMemos = JSON.parse(localStorage.getItem("tokyo27_memos") || "{}");
@@ -1015,10 +428,7 @@
     let expenses = JSON.parse(localStorage.getItem("tokyo27_expenses_v2") || "null") || defaultExpenses;
     let globalNotes = localStorage.getItem("tokyo27_notes") || "";
     let jpyPer100Rate = parseFloat(localStorage.getItem("tokyo27_jpy_rate") || "4.85");
-    let lastCloudTimestamp = 0;
-    let pendingReceiptDataUrl = "";
-    let detectedCurrency = "JPY";
-    let currentFilter = "all";
+    let lastCloudTimestamp = 0, pendingReceiptDataUrl = "", detectedCurrency = "JPY", currentFilter = "all";
 
     document.getElementById("jpyRateInput").value = jpyPer100Rate.toFixed(2);
     const notesEl = document.getElementById("globalNotes");
@@ -1026,36 +436,24 @@
 
     function setDetectedCurrency(curr) {
       detectedCurrency = curr;
-      const pill = document.getElementById("detectedCurrPill");
-      pill.textContent = curr === "HKD" ? "🇭🇰 HKD" : "🇯🇵 JPY";
+      document.getElementById("detectedCurrPill").textContent = curr === "HKD" ? "🇭🇰 HKD" : "🇯🇵 JPY";
       updateLivePreview();
     }
-
-    function toggleDetectedCurrency() {
-      setDetectedCurrency(detectedCurrency === "JPY" ? "HKD" : "JPY");
-    }
-
+    function toggleDetectedCurrency() { setDetectedCurrency(detectedCurrency === "JPY" ? "HKD" : "JPY"); }
     function parseSmartAmountInput(rawStr) {
-      const str = String(rawStr || "").trim();
-      const numMatch = str.replace(/,/g, "").match(/\d+(\.\d{1,2})?/);
-      return numMatch ? parseFloat(numMatch[0]) : 0;
+      const m = String(rawStr || "").trim().replace(/,/g, "").match(/\d+(\.\d{1,2})?/);
+      return m ? parseFloat(m[0]) : 0;
     }
-
     function handleAmountTyping() {
       const raw = document.getElementById("expAmount").value;
-      if (/hk|港/i.test(raw)) {
-        setDetectedCurrency("HKD");
-      } else if (/¥|￥|円|jpy|日/i.test(raw)) {
-        setDetectedCurrency("JPY");
-      }
+      if (/hk|港/i.test(raw)) setDetectedCurrency("HKD");
+      else if (/¥|￥|円|jpy|日/i.test(raw)) setDetectedCurrency("JPY");
       updateLivePreview();
     }
 
     function setSyncStatus(online, text) {
-      const badge = document.getElementById("syncBadge");
-      const label = document.getElementById("syncLabel");
-      badge.className = online ? "sync-badge" : "sync-badge offline";
-      label.textContent = text;
+      document.getElementById("syncBadge").className = online ? "sync-badge" : "sync-badge offline";
+      document.getElementById("syncLabel").textContent = text;
     }
 
     async function pushToCloud() {
@@ -1064,50 +462,24 @@
       localStorage.setItem("tokyo27_checklist", JSON.stringify(checklist));
       localStorage.setItem("tokyo27_expenses_v2", JSON.stringify(expenses));
       localStorage.setItem("tokyo27_notes", globalNotes);
-
-      if (!isCloudConfigured) return;
-
       setSyncStatus(true, "正在同步...");
       lastCloudTimestamp = Date.now();
-      const payload = {
-        updatedAt: lastCloudTimestamp,
-        completedItems,
-        dayMemos,
-        checklist,
-        expenses,
-        globalNotes
-      };
-
       try {
         const res = await fetch(CLOUD_NODE, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ updatedAt: lastCloudTimestamp, completedItems, dayMemos, checklist, expenses, globalNotes })
         });
-        if (res.ok) {
-          const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          setSyncStatus(true, `雲端已同步 ${t}`);
-        } else {
-          setSyncStatus(false, "權限錯誤（請檢查 Rules）");
-        }
-      } catch (err) {
-        setSyncStatus(false, "離線模式（連線後自動同步）");
-      }
+        if (res.ok) setSyncStatus(true, `雲端已同步 ${new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"})}`);
+        else setSyncStatus(false, "權限錯誤（請檢查 Rules）");
+      } catch (err) { setSyncStatus(false, "離線模式"); }
     }
 
     async function pullFromCloud(manual = false) {
-      if (!isCloudConfigured) return;
-
       try {
         const res = await fetch(CLOUD_NODE);
-        if (!res.ok) throw new Error("HTTP error");
+        if (!res.ok) throw new Error();
         const data = await res.json();
-
-        if (!data) {
-          await pushToCloud();
-          return;
-        }
-
+        if (!data) { await pushToCloud(); return; }
         if (data.updatedAt && data.updatedAt > lastCloudTimestamp) {
           lastCloudTimestamp = data.updatedAt;
           completedItems = data.completedItems || {};
@@ -1115,32 +487,19 @@
           checklist = data.checklist || defaultChecklist;
           expenses = data.expenses || defaultExpenses;
           globalNotes = data.globalNotes || "";
-
           localStorage.setItem("tokyo27_done", JSON.stringify(completedItems));
           localStorage.setItem("tokyo27_memos", JSON.stringify(dayMemos));
           localStorage.setItem("tokyo27_checklist", JSON.stringify(checklist));
           localStorage.setItem("tokyo27_expenses_v2", JSON.stringify(expenses));
           localStorage.setItem("tokyo27_notes", globalNotes);
-
-          if (document.activeElement !== notesEl) {
-            notesEl.value = globalNotes;
-          }
-          renderItinerary();
-          renderExpenses();
-          renderChecklist();
-
+          if (document.activeElement !== notesEl) notesEl.value = globalNotes;
+          renderItinerary(); renderExpenses(); renderChecklist();
           if (manual) showToast("已從雲端拉取最新旅伴資料");
         }
-        const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        setSyncStatus(true, `雙人雲端連線中 (${t})`);
-      } catch (err) {
-        setSyncStatus(false, "離線模式");
-      }
+        setSyncStatus(true, `雙人雲端連線中 (${new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})})`);
+      } catch (err) { setSyncStatus(false, "離線模式"); }
     }
-
-    if (isCloudConfigured) {
-      setInterval(() => pullFromCloud(false), 4000);
-    }
+    setInterval(() => pullFromCloud(false), 4000);
 
     async function fetchLiveRate(showNotify = false) {
       const statusText = document.getElementById("rateStatusText");
@@ -1149,34 +508,23 @@
         const res = await fetch("https://open.er-api.com/v6/latest/JPY");
         const data = await res.json();
         if (data && data.rates && data.rates.HKD) {
-          const livePer100 = parseFloat((data.rates.HKD * 100).toFixed(2));
-          jpyPer100Rate = livePer100;
-          document.getElementById("jpyRateInput").value = livePer100.toFixed(2);
-          localStorage.setItem("tokyo27_jpy_rate", String(livePer100));
-          const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          statusText.textContent = `✓ 已套用即時匯率（100 JPY = ${livePer100.toFixed(2)} HKD・${nowStr} 更新）`;
+          jpyPer100Rate = parseFloat((data.rates.HKD * 100).toFixed(2));
+          document.getElementById("jpyRateInput").value = jpyPer100Rate.toFixed(2);
+          localStorage.setItem("tokyo27_jpy_rate", String(jpyPer100Rate));
+          statusText.textContent = `✓ 已套用即時匯率（100 JPY = ${jpyPer100Rate.toFixed(2)} HKD）`;
           updateLivePreview();
-          if (showNotify) showToast(`已更新當日匯率：100 JPY = ${livePer100.toFixed(2)} HKD`);
+          if (showNotify) showToast(`已更新當日匯率：${jpyPer100Rate.toFixed(2)}`);
         }
-      } catch (e) {
-        statusText.textContent = "離線模式：使用已儲存匯率（可手動修改）";
-      }
+      } catch (e) { statusText.textContent = "離線模式：使用已儲存匯率"; }
     }
 
     function updateRate() {
       const val = parseFloat(document.getElementById("jpyRateInput").value);
-      if (val > 0) {
-        jpyPer100Rate = val;
-        localStorage.setItem("tokyo27_jpy_rate", String(val));
-        document.getElementById("rateStatusText").textContent = `已手動設定匯率：100 JPY = ${val.toFixed(2)} HKD`;
-        updateLivePreview();
-      }
+      if (val > 0) { jpyPer100Rate = val; localStorage.setItem("tokyo27_jpy_rate", String(val)); updateLivePreview(); }
     }
 
     function calcTaxAndHkd(gross, currency, taxType, rate100) {
-      let taxRefund = 0;
-      if (taxType === "instant10") taxRefund = gross - (gross / 1.1);
-      else if (taxType === "refund845") taxRefund = gross * 0.0845;
+      let taxRefund = taxType === "instant10" ? gross - (gross / 1.1) : (taxType === "refund845" ? gross * 0.0845 : 0);
       const net = Math.max(0, gross - taxRefund);
       const factor = currency === "HKD" ? 1 : (rate100 / 100);
       return { taxRefund, net, hkdNet: net * factor, hkdTaxRefund: taxRefund * factor };
@@ -1184,24 +532,16 @@
 
     function updateLivePreview() {
       const gross = parseSmartAmountInput(document.getElementById("expAmount").value);
-      const currency = detectedCurrency;
       const taxType = document.getElementById("expTaxType").value;
-      const calc = calcTaxAndHkd(gross, currency, taxType, jpyPer100Rate);
-
+      const calc = calcTaxAndHkd(gross, detectedCurrency, taxType, jpyPer100Rate);
       const breakdownEl = document.getElementById("previewBreakdown");
       const totalEl = document.getElementById("previewHkdTotal");
-
-      if (gross <= 0) {
-        breakdownEl.textContent = "輸入金額或上傳收據自動換算...";
-        totalEl.textContent = "HK$ 0.00";
-        return;
-      }
-
+      if (gross <= 0) { breakdownEl.textContent = "輸入金額或上傳收據自動換算..."; totalEl.textContent = "HK$ 0.00"; return; }
       if (taxType !== "none") {
-        const sym = currency === "JPY" ? "¥" : "HK$";
+        const sym = detectedCurrency === "JPY" ? "¥" : "HK$";
         breakdownEl.textContent = `退稅扣減 ${sym}${Math.round(calc.taxRefund).toLocaleString()} → 淨額 ${sym}${Math.round(calc.net).toLocaleString()}`;
       } else {
-        breakdownEl.textContent = currency === "JPY" ? `識別為日圓・按匯率 ${jpyPer100Rate.toFixed(2)} 換算` : "識別為港幣・直接入帳";
+        breakdownEl.textContent = detectedCurrency === "JPY" ? `識別為日圓・按匯率 ${jpyPer100Rate.toFixed(2)} 換算` : "識別為港幣・直接入帳";
       }
       totalEl.textContent = `實支 HK$ ${calc.hkdNet.toFixed(2)}`;
     }
@@ -1216,7 +556,6 @@
     async function handleReceiptUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-
       const statusEl = document.getElementById("ocrStatus");
       statusEl.style.display = "block";
       statusEl.textContent = "⏳ 正在高清掃描收據文字與金額，請稍候...";
@@ -1225,19 +564,14 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = async function() {
-          // 1. 高清畫布供 OCR 辨識（保留香港收據小數點細節）
           const ocrCanvas = document.createElement("canvas");
-          const ocrMaxW = 1200;
-          const ocrScale = Math.min(1, ocrMaxW / img.width);
-          ocrCanvas.width = img.width * ocrScale;
-          ocrCanvas.height = img.height * ocrScale;
+          const ocrScale = Math.min(1, 1200 / img.width);
+          ocrCanvas.width = img.width * ocrScale; ocrCanvas.height = img.height * ocrScale;
           ocrCanvas.getContext("2d").drawImage(img, 0, 0, ocrCanvas.width, ocrCanvas.height);
 
-          // 2. 輕量縮圖供雲端同步儲存
           const thumbCanvas = document.createElement("canvas");
           const thumbScale = Math.min(1, 500 / img.width);
-          thumbCanvas.width = img.width * thumbScale;
-          thumbCanvas.height = img.height * thumbScale;
+          thumbCanvas.width = img.width * thumbScale; thumbCanvas.height = img.height * thumbScale;
           thumbCanvas.getContext("2d").drawImage(img, 0, 0, thumbCanvas.width, thumbCanvas.height);
           pendingReceiptDataUrl = thumbCanvas.toDataURL("image/jpeg", 0.55);
 
@@ -1248,113 +582,75 @@
             if (window.Tesseract) {
               const result = await Tesseract.recognize(ocrCanvas, "chi_tra+jpn+eng");
               const rawText = result.data.text || "";
-              const autoCurr = detectCurrencyFromReceipt(rawText);
+              const autoCurr = /(HK\$|HKD|港幣|HONG KONG|八達通|OCTOPUS|PAYME|ALIPAYHK|總計|實收|找續|堂食|外賣)/i.test(rawText) ? "HKD" : "JPY";
               setDetectedCurrency(autoCurr);
-
               const extracted = extractTotalFromReceipt(rawText, autoCurr);
               if (extracted) {
                 document.getElementById("expAmount").value = extracted;
                 updateLivePreview();
                 statusEl.textContent = `✅ 自動識別：${autoCurr === "HKD" ? "港幣 HK$" : "日圓 ¥"}${extracted}（請核對後按儲存）`;
               } else {
-                statusEl.textContent = `📷 已識別貨幣為 ${autoCurr}，未能自動讀出銀碼，請手動輸入金額。`;
+                statusEl.textContent = `📷 已識別貨幣為 ${autoCurr}，未能自動讀出銀碼，請手動輸入。`;
               }
-            } else {
-              statusEl.textContent = "📷 已載入收據相片，請輸入金額後按儲存。";
-            }
-          } catch (err) {
-            statusEl.textContent = "📷 已載入收據相片，請手動輸入金額後按儲存。";
-          }
+            } else { statusEl.textContent = "📷 已載入收據相片，請輸入金額後按儲存。"; }
+          } catch (err) { statusEl.textContent = "📷 已載入收據相片，請手動輸入金額後按儲存。"; }
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function detectCurrencyFromReceipt(text) {
-      if (/(HK\$|HKD|港幣|HONG KONG|八達通|OCTOPUS|PAYME|ALIPAYHK|總計|實收|找續|堂食|外賣)/i.test(text)) {
-        return "HKD";
-      }
-      if (/(円|税込|税抜|お買上|小計|合計|領収書|JPY|¥|￥)/i.test(text)) {
-        return "JPY";
-      }
-      return "JPY";
-    }
-
     function extractTotalFromReceipt(text, currency) {
       const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-      const totalKeywords = /(總計|合計|總額|實收|實付|應付|小計|お買上|請求|TOTAL|AMOUNT|NET|BALANCE|VISA|MASTER|OCTOPUS|八達通|HK\$|¥|￥)/i;
-      const ignoreKeywords = /(電話|TEL|FAX|單號|編號|NO\.|DATE|TIME|日期|時間|找續|CHANGE|卡號|CARD|積分|POINT)/i;
-
-      let keywordBest = 0;
+      const totalKw = /(總計|合計|總額|實收|實付|應付|小計|お買上|請求|TOTAL|AMOUNT|NET|BALANCE|VISA|MASTER|OCTOPUS|八達通|HK\$|¥|￥)/i;
+      const ignoreKw = /(電話|TEL|FAX|單號|編號|NO\.|DATE|TIME|日期|時間|找續|CHANGE|卡號|CARD|積分|POINT)/i;
+      let best = 0;
 
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (ignoreKeywords.test(line)) continue;
-
-        if (totalKeywords.test(line)) {
-          const combined = line + " " + (lines[i + 1] || "");
+        if (ignoreKw.test(lines[i])) continue;
+        if (totalKw.test(lines[i])) {
+          const combined = lines[i] + " " + (lines[i + 1] || "");
           const matches = combined.replace(/,/g, "").match(/\d+\.\d{1,2}|\b\d{1,6}\b/g);
           if (matches) {
             for (const m of matches) {
               const val = parseFloat(m);
-              const maxLimit = currency === "HKD" ? 50000 : 800000;
-              if (val > 0 && val < maxLimit) {
-                if (val > keywordBest) keywordBest = val;
-              }
+              if (val > best && val < (currency === "HKD" ? 50000 : 800000)) best = val;
             }
           }
         }
       }
-      if (keywordBest > 0) return keywordBest;
+      if (best > 0) return best;
 
-      let fallbackBest = 0;
       for (const line of lines) {
-        if (ignoreKeywords.test(line)) continue;
+        if (ignoreKw.test(line)) continue;
         const decimals = line.replace(/,/g, "").match(/\d+\.\d{1,2}/g);
         if (decimals) {
           for (const d of decimals) {
             const val = parseFloat(d);
-            if (val > fallbackBest && val < 50000) fallbackBest = val;
+            if (val > best && val < 50000) best = val;
           }
         }
       }
-      return fallbackBest > 0 ? fallbackBest : null;
+      return best > 0 ? best : null;
     }
 
     function addExpense() {
       const category = document.getElementById("expCategory").value;
-      const currency = detectedCurrency;
       const grossAmount = parseSmartAmountInput(document.getElementById("expAmount").value);
       const taxType = document.getElementById("expTaxType").value;
       const payer = document.getElementById("expPayer").value;
       const split = document.getElementById("expSplit").value;
       const date = document.getElementById("expDate").value || "2027-03-12";
       const title = document.getElementById("expTitle").value.trim() || `${category}支出`;
+      if (!grossAmount || grossAmount <= 0) { alert("請輸入有效金額"); return; }
 
-      if (!grossAmount || grossAmount <= 0) {
-        alert("請輸入有效金額");
-        return;
-      }
-
-      const calc = calcTaxAndHkd(grossAmount, currency, taxType, jpyPer100Rate);
-
+      const calc = calcTaxAndHkd(grossAmount, detectedCurrency, taxType, jpyPer100Rate);
       expenses.unshift({
-        id: "exp-" + Date.now(),
-        title,
-        category,
-        grossAmount,
-        taxRefundAmount: calc.taxRefund,
-        netAmount: calc.net,
-        taxType,
-        currency,
-        ratePer100: jpyPer100Rate,
-        hkdNet: calc.hkdNet,
-        hkdTaxRefund: calc.hkdTaxRefund,
-        payer,
-        split,
-        date,
-        receiptImg: pendingReceiptDataUrl
+        id: "exp-" + Date.now(), title, category, grossAmount,
+        taxRefundAmount: calc.taxRefund, netAmount: calc.net, taxType,
+        currency: detectedCurrency, ratePer100: jpyPer100Rate,
+        hkdNet: calc.hkdNet, hkdTaxRefund: calc.hkdTaxRefund,
+        payer, split, date, receiptImg: pendingReceiptDataUrl
       });
 
       document.getElementById("expAmount").value = "";
@@ -1363,56 +659,35 @@
       setDetectedCurrency("JPY");
       clearPendingReceipt();
       updateLivePreview();
-
       renderExpenses();
       pushToCloud();
       showToast("已儲存並同步至雲端");
     }
 
-    function deleteExpense(id) {
-      expenses = expenses.filter(e => e.id !== id);
-      renderExpenses();
-      pushToCloud();
-    }
-
-    function viewReceipt(src) {
-      document.getElementById("modalImg").src = src;
-      document.getElementById("imgModal").classList.add("show");
-    }
+    function deleteExpense(id) { expenses = expenses.filter(e => e.id !== id); renderExpenses(); pushToCloud(); }
+    function viewReceipt(src) { document.getElementById("modalImg").src = src; document.getElementById("imgModal").classList.add("show"); }
 
     function renderExpenses() {
       const filterCat = document.getElementById("expFilterCat").value;
       const cats = ["機票", "住宿", "食物", "購物", "交通"];
       const catTotals = { "機票": 0, "住宿": 0, "食物": 0, "購物": 0, "交通": 0 };
-
-      let grandTotalHkd = 0, totalTaxSavedHkd = 0;
-      let anthonyPaid = 0, tszkinPaid = 0, anthonyShare = 0, tszkinShare = 0;
+      let grandTotalHkd = 0, totalTaxSavedHkd = 0, anthonyPaid = 0, tszkinPaid = 0, anthonyShare = 0, tszkinShare = 0;
 
       expenses.forEach(item => {
         const netHkd = item.hkdNet !== undefined ? item.hkdNet : (item.amount || 0);
-        const taxHkd = item.hkdTaxRefund || 0;
-
         grandTotalHkd += netHkd;
-        totalTaxSavedHkd += taxHkd;
-
+        totalTaxSavedHkd += (item.hkdTaxRefund || 0);
         if (catTotals[item.category] !== undefined) catTotals[item.category] += netHkd;
-        if (item.payer === "TszKin") tszkinPaid += netHkd;
-        else anthonyPaid += netHkd;
-
+        if (item.payer === "TszKin") tszkinPaid += netHkd; else anthonyPaid += netHkd;
         if (item.split === "AnthonyOnly") anthonyShare += netHkd;
         else if (item.split === "TszKinOnly") tszkinShare += netHkd;
         else { anthonyShare += netHkd / 2; tszkinShare += netHkd / 2; }
       });
 
       document.getElementById("totalHkdDisplay").textContent = `HK$ ${grandTotalHkd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
       const taxBadgeEl = document.getElementById("taxSavedBadge");
-      if (totalTaxSavedHkd > 0) {
-        taxBadgeEl.style.display = "inline-block";
-        taxBadgeEl.textContent = `✓ 累計已退稅扣減：HK$ ${totalTaxSavedHkd.toFixed(2)}`;
-      } else {
-        taxBadgeEl.style.display = "none";
-      }
+      if (totalTaxSavedHkd > 0) { taxBadgeEl.style.display = "inline-block"; taxBadgeEl.textContent = `✓ 累計已退稅扣減：HK$ ${totalTaxSavedHkd.toFixed(2)}`; }
+      else taxBadgeEl.style.display = "none";
 
       document.getElementById("anthonyPaid").textContent = `HK$ ${anthonyPaid.toFixed(1)}`;
       document.getElementById("anthonyShare").textContent = `HK$ ${anthonyShare.toFixed(1)}`;
@@ -1425,173 +700,70 @@
       else if (diff > 0) bannerEl.textContent = `結算：Tsz Kin 需支付 Anthony HK$ ${diff.toFixed(2)}`;
       else bannerEl.textContent = `結算：Anthony 需支付 Tsz Kin HK$ ${Math.abs(diff).toFixed(2)}`;
 
-      document.getElementById("catBreakdown").innerHTML = cats.map(c => `
-        <div class="cat-mini">
-          <div class="cat-mini-label">${c}</div>
-          <div class="cat-mini-val">$${Math.round(catTotals[c]).toLocaleString()}</div>
-        </div>
-      `).join("");
+      document.getElementById("catBreakdown").innerHTML = cats.map(c => `<div class="cat-mini"><div class="cat-mini-label">${c}</div><div class="cat-mini-val">$${Math.round(catTotals[c]).toLocaleString()}</div></div>`).join("");
 
       const listEl = document.getElementById("expenseListContainer");
       const filtered = expenses.filter(e => filterCat === "all" || e.category === filterCat);
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="item-desc" style="text-align:center; padding:16px 0;">暫時未有此分類嘅支出紀錄</div>`;
-        return;
-      }
+      if (filtered.length === 0) { listEl.innerHTML = `<div class="item-desc" style="text-align:center; padding:16px 0;">暫時未有此分類嘅支出紀錄</div>`; return; }
 
       listEl.innerHTML = filtered.map(item => {
         const netHkd = item.hkdNet !== undefined ? item.hkdNet : (item.amount || 0);
-        const gross = item.grossAmount || item.amount || 0;
-        const netOrig = item.netAmount !== undefined ? item.netAmount : gross;
-
+        const netOrig = item.netAmount !== undefined ? item.netAmount : (item.grossAmount || item.amount || 0);
         const payerLabel = item.payer === "TszKin" ? "Tsz Kin付" : "Anthony付";
         const splitLabel = item.split === "AnthonyOnly" ? "Anthony獨享" : (item.split === "TszKinOnly" ? "Tsz Kin獨享" : "AA均分");
-
-        const taxTag = item.taxType && item.taxType !== "none"
-          ? `<span class="exp-badge exp-badge-tax">已退稅 -${item.currency === "JPY" ? "¥" : "$"}${Math.round(item.taxRefundAmount || 0)}</span>`
-          : "";
-
-        const origText = item.currency === "JPY"
-          ? `實付 ¥${Math.round(netOrig).toLocaleString()} (@${(item.ratePer100 || jpyPer100Rate).toFixed(2)})`
-          : `HK$${netOrig.toLocaleString()}`;
-
-        const thumbHtml = item.receiptImg
-          ? `<img src="${item.receiptImg}" class="exp-thumb" onclick="viewReceipt('${item.receiptImg}')" title="點擊放大收據" />`
-          : "";
-
+        const taxTag = item.taxType && item.taxType !== "none" ? `<span class="exp-badge exp-badge-tax">已退稅 -${item.currency === "JPY" ? "¥" : "$"}${Math.round(item.taxRefundAmount || 0)}</span>` : "";
+        const origText = item.currency === "JPY" ? `實付 ¥${Math.round(netOrig).toLocaleString()} (@${(item.ratePer100 || jpyPer100Rate).toFixed(2)})` : `HK$${netOrig.toLocaleString()}`;
+        const thumbHtml = item.receiptImg ? `<img src="${item.receiptImg}" class="exp-thumb" onclick="viewReceipt('${item.receiptImg}')" />` : "";
         return `
           <div class="expense-item">
             ${thumbHtml}
             <div style="flex:1; min-width:0;">
               <div class="item-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</div>
-              <div class="item-desc" style="margin-top:4px;">
-                <span class="exp-badge">${item.category}</span>
-                <span class="exp-badge exp-badge-payer">${payerLabel}・${splitLabel}</span>
-                ${taxTag}
-              </div>
+              <div class="item-desc" style="margin-top:4px;"><span class="exp-badge">${item.category}</span><span class="exp-badge exp-badge-payer">${payerLabel}・${splitLabel}</span>${taxTag}</div>
               <div class="item-desc" style="font-size:11px; margin-top:2px;">${item.date}</div>
             </div>
-            <div class="exp-amount">
-              <div class="exp-hkd">HK$ ${netHkd.toFixed(1)}</div>
-              <div class="exp-orig">${origText}</div>
-            </div>
+            <div class="exp-amount"><div class="exp-hkd">HK$ ${netHkd.toFixed(1)}</div><div class="exp-orig">${origText}</div></div>
             <button class="del-btn" onclick="deleteExpense('${item.id}')">×</button>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
     function renderItinerary() {
       const container = document.getElementById("itineraryContainer");
       container.innerHTML = "";
-
-      itineraryData
-        .filter(d => currentFilter === "all" || String(d.day) === currentFilter)
-        .forEach(dayObj => {
-          const card = document.createElement("div");
-          card.className = "card";
-
-          const itemsHtml = dayObj.items.map(item => {
-            const isDone = !!completedItems[item.id];
-            const mapHtml = item.map
-              ? `<a class="map-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.map)}" target="_blank">📍 Google Maps 導航</a>`
-              : "";
-            return `
-              <div class="timeline-item ${isDone ? "done" : ""}" id="row-${item.id}">
-                <div class="check-box" onclick="toggleDone('${item.id}')"></div>
-                <div class="time-slot">${item.time}</div>
-                <div class="item-content">
-                  <div class="item-title">${item.title}</div>
-                  <div class="item-desc">${item.desc}</div>
-                  ${mapHtml}
-                </div>
-              </div>
-            `;
-          }).join("");
-
-          const passHtml = dayObj.pass ? `<span class="tag-pass">${dayObj.pass}</span>` : "";
-          const savedMemo = dayMemos[dayObj.day] || "";
-
-          card.innerHTML = `
-            <div class="day-header">
-              <div>
-                <div class="day-num">DAY 0${dayObj.day} ・ ${dayObj.date}</div>
-                <div class="day-title">${dayObj.title}</div>
-              </div>
-              ${passHtml}
-            </div>
-            ${itemsHtml}
-            <div class="day-memo">
-              <input type="text" placeholder="✎ 寫低 Day ${dayObj.day} 共享筆記..." value="${savedMemo.replace(/"/g, '&quot;')}" oninput="saveMemo(${dayObj.day}, this.value)" />
-            </div>
-          `;
-          container.appendChild(card);
-        });
+      itineraryData.filter(d => currentFilter === "all" || String(d.day) === currentFilter).forEach(dayObj => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const itemsHtml = dayObj.items.map(item => {
+          const isDone = !!completedItems[item.id];
+          const mapHtml = item.map ? `<a class="map-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.map)}" target="_blank">📍 Google Maps 導航</a>` : "";
+          return `<div class="timeline-item ${isDone ? "done" : ""}" id="row-${item.id}"><div class="check-box" onclick="toggleDone('${item.id}')"></div><div class="time-slot">${item.time}</div><div class="item-content"><div class="item-title">${item.title}</div><div class="item-desc">${item.desc}</div>${mapHtml}</div></div>`;
+        }).join("");
+        const passHtml = dayObj.pass ? `<span class="tag-pass">${dayObj.pass}</span>` : "";
+        const savedMemo = dayMemos[dayObj.day] || "";
+        card.innerHTML = `<div class="day-header"><div><div class="day-num">DAY 0${dayObj.day} ・ ${dayObj.date}</div><div class="day-title">${dayObj.title}</div></div>${passHtml}</div>${itemsHtml}<div class="day-memo"><input type="text" placeholder="✎ 寫低 Day ${dayObj.day} 共享筆記..." value="${savedMemo.replace(/"/g, '&quot;')}" oninput="saveMemo(${dayObj.day}, this.value)" /></div>`;
+        container.appendChild(card);
+      });
     }
 
     let memoTimer = null;
-    function toggleDone(id) {
-      completedItems[id] = !completedItems[id];
-      const row = document.getElementById(`row-${id}`);
-      if (row) row.classList.toggle("done", completedItems[id]);
-      pushToCloud();
-    }
-
-    function saveMemo(day, val) {
-      dayMemos[day] = val;
-      clearTimeout(memoTimer);
-      memoTimer = setTimeout(() => pushToCloud(), 800);
-    }
-
-    function filterDay(day, btn) {
-      currentFilter = day;
-      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      renderItinerary();
-    }
+    function toggleDone(id) { completedItems[id] = !completedItems[id]; const r = document.getElementById(`row-${id}`); if (r) r.classList.toggle("done", completedItems[id]); pushToCloud(); }
+    function saveMemo(day, val) { dayMemos[day] = val; clearTimeout(memoTimer); memoTimer = setTimeout(() => pushToCloud(), 800); }
+    function filterDay(day, btn) { currentFilter = day; document.querySelectorAll(".pill").forEach(p => p.classList.remove("active")); btn.classList.add("active"); renderItinerary(); }
 
     function renderChecklist() {
-      const container = document.getElementById("checklistContainer");
-      container.innerHTML = checklist.map((item, idx) => `
+      document.getElementById("checklistContainer").innerHTML = checklist.map((item, idx) => `
         <div class="check-row ${item.done ? "checked" : ""}">
-          <div class="check-row-left" onclick="toggleCheck(${idx})">
-            <input type="checkbox" ${item.done ? "checked" : ""} style="accent-color: #1E3F32; width:16px; height:16px;" />
-            <span>${item.text}</span>
-          </div>
+          <div class="check-row-left" onclick="toggleCheck(${idx})"><input type="checkbox" ${item.done ? "checked" : ""} style="accent-color:#1E3F32; width:16px; height:16px;" /><span>${item.text}</span></div>
           <button class="del-btn" onclick="deleteCheck(${idx})">×</button>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
-
-    function toggleCheck(idx) {
-      checklist[idx].done = !checklist[idx].done;
-      renderChecklist();
-      pushToCloud();
-    }
-
-    function addCheckItem() {
-      const input = document.getElementById("newCheckInput");
-      const val = input.value.trim();
-      if (!val) return;
-      checklist.unshift({ id: "c" + Date.now(), text: val, done: false });
-      input.value = "";
-      renderChecklist();
-      pushToCloud();
-    }
-
-    function deleteCheck(idx) {
-      checklist.splice(idx, 1);
-      renderChecklist();
-      pushToCloud();
-    }
+    function toggleCheck(idx) { checklist[idx].done = !checklist[idx].done; renderChecklist(); pushToCloud(); }
+    function addCheckItem() { const inp = document.getElementById("newCheckInput"); const v = inp.value.trim(); if (!v) return; checklist.unshift({ id: "c" + Date.now(), text: v, done: false }); inp.value = ""; renderChecklist(); pushToCloud(); }
+    function deleteCheck(idx) { checklist.splice(idx, 1); renderChecklist(); pushToCloud(); }
 
     let notesTimer = null;
-    notesEl.addEventListener("input", () => {
-      globalNotes = notesEl.value;
-      clearTimeout(notesTimer);
-      notesTimer = setTimeout(() => pushToCloud(), 800);
-    });
+    notesEl.addEventListener("input", () => { globalNotes = notesEl.value; clearTimeout(notesTimer); notesTimer = setTimeout(() => pushToCloud(), 800); });
 
     function switchTab(tabName, btn) {
       document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
@@ -1600,24 +772,10 @@
       btn.classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+    function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2000); }
+    function copyPNR() { navigator.clipboard?.writeText("Z4T2WL"); showToast("已複製訂單編號 Z4T2WL"); }
 
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2000);
-    }
-
-    function copyPNR() {
-      navigator.clipboard?.writeText("Z4T2WL");
-      showToast("已複製訂單編號 Z4T2WL");
-    }
-
-    renderItinerary();
-    renderExpenses();
-    renderChecklist();
-    fetchLiveRate(false);
-    pullFromCloud(false);
+    renderItinerary(); renderExpenses(); renderChecklist(); fetchLiveRate(false); pullFromCloud(false);
   </script>
 </body>
 </html>
